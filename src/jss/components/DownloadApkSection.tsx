@@ -1,0 +1,414 @@
+// @ts-nocheck
+/**
+ * Download APK section — §AC Stream C (19 Nov 2026).
+ *
+ * Replaces the Stream 6 ApkDownloadSection (which the coordinator swaps
+ * out per docs/ac-integration-c.md — this file does NOT mount itself).
+ *
+ * What it does, honestly:
+ * - Serves the APK through the EXISTING static serving: the Node server
+ *   (server/lib/app.js serveStatic) serves dist/ files, and `npm run build`
+ *   copies public/jss.apk to dist/jss.apk, so the download URL is /jss.apk
+ *   (APK_DOWNLOAD_PATH). No new route was invented.
+ * - Shows the LIVE status of the APK file on disk — filename, size,
+ *   SHA-256, build date — from a status object supplied as a prop (built
+ *   by scripts/apk-status.mjs) or fetched from /apk-status.json. It never
+ *   hardcodes a "latest" claim.
+ * - Warns PLAINLY when the on-disk APK is the known old build
+ *   (SHA-256 e26ced21…90cc1, built 18 Nov 2026): it contains NO §Z / §AA /
+ *   §AB Java code, so dictated-number dial, dialer control and the §AB
+ *   round are NOT in it. A fresh APK needs a build machine with the
+ *   Android SDK — there is none in this environment.
+ * - When the APK file is missing it says so and renders NO download link
+ *   — never a dead link.
+ * - Written install guide only. There is NO install video: none was
+ *   created, none is linked, none is claimed.
+ * - 28 Nov 2026 download release (Worker B): the section also shows
+ *   the latest verified build facts (v1.8, brand.ts) with an honest
+ *   "file on this link right now" status line (live /apk-status.json
+ *   facts when published, else APK_CURRENT_FILE_LABEL), a website-ZIP
+ *   download card (ZIP_DOWNLOAD_PATH, with the "not an installer"
+ *   note), and short Android install steps. No fake progress bar:
+ *   the copy says the browser shows download progress.
+ */
+import { useEffect, useState, type CSSProperties } from 'react';
+import {
+  APK_CURRENT_FILE_LABEL,
+  APK_DOWNLOAD_PATH,
+  APK_FILE_NAME,
+  APK_LATEST_FILE_NAME,
+  APK_LATEST_SHA256,
+  APK_LATEST_SHA256_SHORT,
+  APK_LATEST_SIZE_BYTES,
+  APK_LATEST_SIZE_DISPLAY,
+  APK_LATEST_VERSION,
+  APK_LATEST_VERSION_CODE,
+  SITE_NAME,
+  ZIP_CURRENT_FILE_LABEL,
+  ZIP_DOWNLOAD_PATH,
+  ZIP_FILE_NAME,
+  ZIP_SHA256_SHORT,
+  ZIP_SIZE_BYTES,
+  ZIP_SIZE_DISPLAY,
+} from '../modules/brand';
+import MagneticButton from './MagneticButton';
+
+/** Short SHA-256 form (first 8 + last 5 hex chars) for display. */
+export function shortSha256(sha256: string): string {
+  return sha256.length === 64 ? `${sha256.slice(0, 8)}…${sha256.slice(-5)}` : sha256;
+}
+
+/** Minimum 44px tap target for the download links (mobile-friendly). */
+const DOWNLOAD_LINK_STYLE: CSSProperties = {
+  display: 'inline-block',
+  minHeight: 44,
+  lineHeight: '44px',
+  padding: '0 16px',
+};
+
+/**
+ * Short install steps for the current APK (28 Nov 2026 download
+ * release). The full written install guide below stays as-is; these
+ * are the steps a phone user needs first: Drive warning, unknown
+ * apps, install over an earlier version, Wi-Fi for ~162 MB.
+ */
+const QUICK_INSTALL_STEPS: string[] = [
+  'On your Android phone, open this page in Chrome and tap “Download the Android app (APK)”.',
+  'When the download finishes, tap the downloaded file. If Android asks, allow “Install unknown apps” for Chrome (or the browser you used).',
+  'Tap Install. Installing the new version over an earlier version keeps your data — there is no need to uninstall first.',
+  'Use Wi-Fi for the download if you can: the APK is about 162 MB.',
+];
+
+/** SHA-256 of the known old on-disk build (18 Nov 2026). Must stay in sync with scripts/apk-status.mjs. */
+export const KNOWN_OLD_APK_SHA256 =
+  'e26ced21d6e6fffa50e592eb33b36f06518268763a1ca2c0993c017c33390cc1';
+
+/** Build-time status for one APK file, as produced by scripts/apk-status.mjs. */
+export type ApkBuildStatus = {
+  fileName: string;
+  urlPath: string;
+  /**
+   * Muse-storage download link for the current APK (§AD, 20 Nov 2026).
+   * Present only while the current APK is the known old 18 Nov 2026
+   * build — a fresh build must not carry the old build's link. When
+   * present it is the download link users actually get.
+   */
+  downloadUrl?: string;
+  /** ISO expiry of `downloadUrl` (22 Nov 2026 ~04:45 PKT for the old build). */
+  downloadExpires?: string;
+  sizeBytes: number;
+  sizeDisplay: string;
+  sha256: string;
+  /** UTC YYYY-MM-DD date of the file (mtime) — timezone-independent. */
+  buildDate: string;
+  isKnownOldBuild: boolean;
+};
+
+export type ApkAvailability = 'checking' | 'available' | 'missing';
+
+export type DownloadApkSectionProps = {
+  /** URL the APK is served from when it exists. Defaults to /jss.apk. */
+  apkUrl?: string;
+  /** Existence check. Defaults to a HEAD request against `apkUrl`. */
+  checkApk?: (apkUrl: string) => Promise<boolean>;
+  /**
+   * Build-time status. When supplied (including null = "not published"),
+   * it is used as-is. When omitted, the section fetches `statusUrl`
+   * (default /apk-status.json, generated by `node scripts/apk-status.mjs
+   * --out public/apk-status.json`); a failed fetch means "not published".
+   */
+  status?: ApkBuildStatus | null;
+  /** URL the generated status JSON is fetched from. Defaults to /apk-status.json. */
+  statusUrl?: string;
+  /** Status fetch. Injectable so tests can prove behaviour without a server. */
+  fetchStatus?: (statusUrl: string) => Promise<ApkBuildStatus | null>;
+};
+
+async function defaultCheckApk(apkUrl: string): Promise<boolean> {
+  try {
+    const res = await fetch(apkUrl, { method: 'HEAD' });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function defaultFetchStatus(statusUrl: string): Promise<ApkBuildStatus | null> {
+  try {
+    const res = await fetch(statusUrl);
+    if (!res.ok) return null;
+    const json = (await res.json()) as { apk?: ApkBuildStatus | null };
+    return json && typeof json === 'object' ? (json.apk ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+const INSTALL_STEPS: string[] = [
+  'On your Android phone, open this page in Chrome and tap “Download the Android app (APK)”.',
+  'If Android asks, allow “Install unknown apps” for Chrome: Settings → Apps → Chrome → Install unknown apps → Allow.',
+  'Open the downloaded file and tap Install. If the phone warns about an unknown developer, that is expected for a sideloaded debug build — only install it if you downloaded it from this website.',
+  `Open ${SITE_NAME} and sign in with the same account you use on this website — the app uses the same sign-in and the same server, so there is no separate APK account.`,
+  'Allow Microphone when asked — without it, voice input and “Hey Ali” cannot work.',
+  'Battery: Settings → Apps → JSS → Battery → Unrestricted, so Android does not kill background listening.',
+  'Optional — default dialer (voice answer / end call): Settings → Apps → Default apps → Phone app → JSS. Only the phone owner can choose this; the app can never set itself as the default dialer.',
+  'Optional — scroll + reel counter: Settings → Accessibility → JSS → turn it on, only after a fresh APK build that includes the scroll service. The old build listed below does not include it.',
+  'WhatsApp reading needs notification access, and only in an APK update that includes the WhatsApp reading service. The old build listed below does not include it — do not grant notification access for a feature this build does not have.',
+];
+
+export default function DownloadApkSection({
+  apkUrl = APK_DOWNLOAD_PATH,
+  checkApk = defaultCheckApk,
+  status,
+  statusUrl = '/apk-status.json',
+  fetchStatus = defaultFetchStatus,
+}: DownloadApkSectionProps) {
+  const [availability, setAvailability] = useState<ApkAvailability>('checking');
+  const [buildStatus, setBuildStatus] = useState<ApkBuildStatus | null | undefined>(status);
+
+  useEffect(() => {
+    let cancelled = false;
+    checkApk(apkUrl)
+      .then((exists) => {
+        if (!cancelled) setAvailability(exists ? 'available' : 'missing');
+      })
+      .catch(() => {
+        if (!cancelled) setAvailability('missing');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [apkUrl, checkApk]);
+
+  useEffect(() => {
+    if (status !== undefined) {
+      setBuildStatus(status);
+      return;
+    }
+    let cancelled = false;
+    fetchStatus(statusUrl)
+      .then((s) => {
+        if (!cancelled) setBuildStatus(s);
+      })
+      .catch(() => {
+        if (!cancelled) setBuildStatus(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [status, statusUrl, fetchStatus]);
+
+  if (availability === 'checking') {
+    return (
+      <section aria-label="Android app download">
+        <h2>Download APK</h2>
+        <p>Checking for the Android app download…</p>
+      </section>
+    );
+  }
+
+  if (availability === 'missing') {
+    // The local /jss.apk file is gone, but a Muse-storage link (old
+    // 18 Nov 2026 build) still works until it expires — show that
+    // instead of hiding the only working download.
+    const hostedUrl =
+      buildStatus !== null && buildStatus !== undefined ? buildStatus.downloadUrl : undefined;
+    if (hostedUrl) {
+      return (
+        <section aria-label="Android app download">
+          <h2>Download APK</h2>
+          <p>
+            The APK file is not on this server right now, but the{' '}
+            <strong>old 18 November 2026 build</strong> is still available
+            from Muse storage.
+          </p>
+          <p>
+            <MagneticButton>
+              <a href={hostedUrl} download={APK_FILE_NAME}>
+                Download the Android app (APK)
+              </a>
+            </MagneticButton>
+          </p>
+        </section>
+      );
+    }
+    return (
+      <section aria-label="Android app download">
+        <h2>Download APK</h2>
+        <p>
+          There is no APK file on the server right now, so there is no download link here.
+        </p>
+      </section>
+    );
+  }
+
+  const isOldBuild =
+    buildStatus !== null &&
+    buildStatus !== undefined &&
+    (buildStatus.isKnownOldBuild || buildStatus.sha256 === KNOWN_OLD_APK_SHA256);
+
+  // Current download link: the Muse-storage link while the current APK is
+  // the old 18 Nov 2026 build, otherwise the file served from this website.
+  const downloadHref =
+    buildStatus !== null && buildStatus !== undefined && buildStatus.downloadUrl
+      ? buildStatus.downloadUrl
+      : apkUrl;
+  const downloadExpires =
+    buildStatus !== null && buildStatus !== undefined ? buildStatus.downloadExpires : undefined;
+
+  // Latest verified build vs the file this link serves right now.
+  // The live /apk-status.json facts win when published; otherwise the
+  // per-tree APK_CURRENT_FILE_LABEL (brand.ts) describes the link.
+  const isLatestServed =
+    buildStatus !== null &&
+    buildStatus !== undefined &&
+    buildStatus.sha256 === APK_LATEST_SHA256;
+  const currentFileDescription =
+    buildStatus !== null && buildStatus !== undefined
+      ? `${buildStatus.fileName} (${buildStatus.sizeDisplay}, ${buildStatus.sizeBytes} bytes, SHA-256 ${shortSha256(buildStatus.sha256)})`
+      : APK_CURRENT_FILE_LABEL;
+
+  return (
+    <section aria-label="Android app download">
+      <h2>Download APK</h2>
+      <p>
+        Download the {SITE_NAME} app for Android and use the assistant on your phone.{' '}
+        {downloadHref === apkUrl ? (
+          <>The file below is served directly from this website ({apkUrl}).</>
+        ) : (
+          <>
+            The file below is hosted on Muse storage —{' '}
+            <strong>this is the old 18 November 2026 build</strong>.
+          </>
+        )}
+      </p>
+      <p>
+        <MagneticButton>
+          <a href={downloadHref} download={APK_FILE_NAME} style={DOWNLOAD_LINK_STYLE}>
+            Download the Android app (APK)
+          </a>
+        </MagneticButton>
+      </p>
+      <p>
+        Your browser shows the download progress — this page does not show a progress bar.
+      </p>
+      {downloadExpires ? (
+        <p>
+          Download link expires: 22 November 2026 ~04:45 PKT.
+        </p>
+      ) : null}
+      {downloadHref !== apkUrl ? (
+        <p>
+          Also available from this website: <a href={apkUrl}>/jss.apk</a> (same
+          old 18 November 2026 build).
+        </p>
+      ) : null}
+
+      {buildStatus === undefined ? (
+        <p>APK build details are still loading…</p>
+      ) : buildStatus === null ? (
+        <p>
+          APK build details were not published with this page, so the file
+          size and fingerprint are not shown here. Only download the file
+          above if you got it from this website.
+        </p>
+      ) : (
+        <dl>
+          <dt>File</dt>
+          <dd>{buildStatus.fileName}</dd>
+          <dt>Size</dt>
+          <dd>
+            {buildStatus.sizeDisplay} ({buildStatus.sizeBytes} bytes)
+          </dd>
+          <dt>SHA-256</dt>
+          <dd style={{ overflowWrap: 'anywhere', wordBreak: 'break-all' }}>{buildStatus.sha256}</dd>
+          <dt>Build date</dt>
+          <dd>{buildStatus.buildDate}</dd>
+        </dl>
+      )}
+
+      {isOldBuild ? (
+        <p>
+          <strong>Warning — this is an old build.</strong> The APK on the
+          server is the 18 November 2026 build (SHA-256{' '}
+          {KNOWN_OLD_APK_SHA256.slice(0, 8)}…{KNOWN_OLD_APK_SHA256.slice(-5)}).
+          It contains no §Z / §AA / §AB Java code, so dictated-number dial,
+          dialer control and the §AB round are NOT in this APK, and features
+          added after 18 November 2026 are not in it either. A fresh APK
+          needs a build machine with the Android SDK — this environment has
+          none, so no fresh APK can be built here.{' '}
+          {downloadHref !== apkUrl
+            ? 'The download link above is the Muse-storage link for this old build and expires 22 November 2026 ~04:45 PKT; the §AD fresh build will replace it.'
+            : ''}
+        </p>
+      ) : null}
+
+      <h3>Latest verified build — Android APK v{APK_LATEST_VERSION}</h3>
+      <p>
+        The latest verified APK is{' '}
+        <strong>
+          version {APK_LATEST_VERSION} (versionCode {APK_LATEST_VERSION_CODE})
+        </strong>{' '}
+        — file {APK_LATEST_FILE_NAME}, {APK_LATEST_SIZE_DISPLAY} ({APK_LATEST_SIZE_BYTES} bytes),
+        SHA-256 {APK_LATEST_SHA256_SHORT}.
+      </p>
+      {isLatestServed ? (
+        <p>
+          <strong>File on this link right now: the latest build (v{APK_LATEST_VERSION}).</strong>
+        </p>
+      ) : (
+        <p>
+          <strong>
+            File on this link right now: {currentFileDescription} — not v{APK_LATEST_VERSION} yet.
+          </strong>{' '}
+          v{APK_LATEST_VERSION} goes live on this same link as soon as the APK file is replaced; no website change
+          is needed.
+        </p>
+      )}
+
+      <h3>Download the website (ZIP)</h3>
+      <p>
+        The full {SITE_NAME} website as a ZIP file — {ZIP_FILE_NAME}, {ZIP_SIZE_DISPLAY} ({ZIP_SIZE_BYTES} bytes),
+        SHA-256 {ZIP_SHA256_SHORT}. Download it on a computer, extract it, and open the website files.
+      </p>
+      <p>
+        <MagneticButton>
+          <a href={ZIP_DOWNLOAD_PATH} download={ZIP_FILE_NAME} style={DOWNLOAD_LINK_STYLE}>
+            Download the website (ZIP)
+          </a>
+        </MagneticButton>
+      </p>
+      <p>
+        <strong>
+          File on this link right now: {ZIP_CURRENT_FILE_LABEL} — not the final ZIP yet.
+        </strong>{' '}
+        The final website ZIP goes live on this same link as soon as the Drive file is replaced; no website change
+        is needed.
+      </p>
+      <p>
+        <strong>A ZIP file is not an Android installer.</strong> It must be extracted (unzipped) on a computer
+        first, and it cannot be installed on a phone. The ZIP contains the {SITE_NAME} website source code — not an
+        app.
+      </p>
+
+      <h3>Installing the APK on Android</h3>
+      <ol>
+        {QUICK_INSTALL_STEPS.map((step) => (
+          <li key={step.slice(0, 32)}>{step}</li>
+        ))}
+      </ol>
+
+      <h3>Install guide</h3>
+      <ol>
+        {INSTALL_STEPS.map((step) => (
+          <li key={step.slice(0, 32)}>{step}</li>
+        ))}
+      </ol>
+      <p>
+        There is no install video — follow the written steps above. If a
+        step does not match your phone exactly, the menu names differ
+        slightly by Android version and phone brand.
+      </p>
+    </section>
+  );
+}

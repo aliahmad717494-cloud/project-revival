@@ -1,0 +1,370 @@
+/**
+ * premium-forms.css — Agent B (UI/UX transformation, 23 Nov 2026).
+ *
+ * Presentation-only styles for the premium form treatment of Bills,
+ * Calling / Dialer, Personal Preferences, S3 Voice, Client Settings,
+ * AI Chat and the auth pages. Imported directly by those components —
+ * styles.css is owned by Agent A and is never edited here.
+ *
+ * Theme-aware: every colour comes from the app's CSS variables, so
+ * the same classes work in all 7 themes. Reduced-motion is honoured
+ * by the app's global rules; these classes add no motion of their own.
+ */
+
+.pf-card {
+  background: var(--bg-2);
+  background: var(--glass-bg, var(--bg-2));
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+}
+
+.pf-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pf-lede {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+.pf-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.pf-field > span {
+  font-weight: 600;
+}
+
+.pf-field small,
+.pf-hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.pf-field input[type="text"],
+.pf-field input[type="number"],
+.pf-field input[type="date"],
+.pf-field input[type="tel"],
+.pf-field input[type="search"],
+.pf-field input[type="email"],
+.pf-field input[type="password"],
+.pf-field input[type="url"],
+.pf-field select,
+.pf-input {
+  background: var(--bg-2);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pf-field input:focus-visible,
+.pf-field select:focus-visible,
+.pf-input:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 1px;
+}
+
+.pf-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .pf-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.pf-error {
+  margin: 10px 0 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.pf-notice {
+  margin: 10px 0 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  background: rgba(125, 211, 252, 0.1);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+}
+
+/* Status pill: Due today / Due soon / Overdue / Listening / Muted … */
+.pf-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  border: 1px solid var(--card-border);
+  background: var(--bg-2);
+  white-space: nowrap;
+}
+
+.pf-pill-warn {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+.pf-pill-bad {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+
+.pf-pill-ok {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+}
+
+.pf-pill-info {
+  background: rgba(125, 211, 252, 0.1);
+  border-color: rgba(125, 211, 252, 0.35);
+  color: #bae6fd;
+}
+
+/* List rows (bills, contacts, recent calls, notes, medicines). */
+.pf-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.pf-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--bg-2);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pf-row-main {
+  flex: 1;
+  min-width: 140px;
+}
+
+.pf-row-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.pf-btn-danger {
+  background: rgba(248, 113, 113, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+.pf-btn-danger:disabled {
+  opacity: 0.45;
+}
+
+/* Segmented channel choice (WhatsApp / Facebook / Dial pad). */
+.pf-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .pf-segmented {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-segment {
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--bg-2);
+  padding: 12px;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  color: inherit;
+}
+
+.pf-segment[aria-pressed="true"] {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 1px;
+  background: rgba(2, 132, 199, 0.12);
+}
+
+/* Dial pad: 3-column grid, large round keys, big number display. */
+.pf-dial-display {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 10px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--bg-2);
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  word-break: break-all;
+}
+
+.pf-dial-display-empty {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.pf-dialpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+.pf-dial-key {
+  aspect-ratio: 1 / 0.72;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-2);
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  color: inherit;
+}
+
+.pf-dial-key:active {
+  transform: scale(0.96);
+}
+
+/* Toggle switch (greeting on/off, etc.) — same behaviour as the
+   SettingsPanel .switch, restyled here so form sections can use it
+   without depending on the settings panel's classes. */
+.pf-switch {
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: #334155;
+  position: relative;
+  padding: 0;
+  flex: none;
+  cursor: pointer;
+}
+
+.pf-switch.on {
+  background: #0284c7;
+}
+
+.pf-switch .knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s ease;
+}
+
+.pf-switch.on .knob {
+  left: 25px;
+}
+
+.pf-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+/* Voice status strip + grouped voice cards (S3VoicePanel). */
+.pf-status-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pf-voice-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.pf-voice-grid h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+/* Auth pages: glass card wrapper around the existing auth form. */
+.pf-auth-card {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.pf-auth-card .pf-form {
+  margin-top: 16px;
+}
+
+.pf-password-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.pf-password-row .pf-input {
+  flex: 1;
+}

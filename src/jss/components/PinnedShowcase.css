@@ -1,0 +1,68 @@
+/* W3 — Scroll effects (23 Nov 2026, visual-effects round).
+ * PinnedShowcase: a 200vh outer section whose inner panel sticks
+ * to the top of the viewport (100svh) for one viewport of scroll
+ * travel, then releases. All motion is transform/opacity set inline
+ * from scroll progress (see PinnedShowcase.tsx) — no layout shift.
+ * The copy sits above the decorative orbs (z-index 2); the centre
+ * disc is decorative (aria-hidden in the component). Under
+ * prefers-reduced-motion the panel unpins (static, auto height) so
+ * reduced-motion users never scroll through a tall empty pin. */
+.pinned-showcase {
+  position: relative;
+  height: 200vh;
+}
+
+.pinned-showcase-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.pinned-showcase-center {
+  will-change: transform;
+}
+
+.pinned-showcase-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+}
+
+.pinned-showcase-copy h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.pinned-showcase-copy p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+.pinned-showcase-step {
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pinned-showcase {
+    height: auto;
+  }
+
+  .pinned-showcase-sticky {
+    position: static;
+    height: auto;
+  }
+
+  .pinned-showcase-center,
+  .pinned-showcase-step {
+    transform: none;
+  }
+}

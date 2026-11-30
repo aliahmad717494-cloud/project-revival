@@ -1,0 +1,1052 @@
+:root {
+  /* §AL (21 Nov 2026): :root IS the Light (White) theme — the modern
+   * white default. Dark themes are opt-in via html[data-theme]. The
+   * maps are mirrored in src/modules/settings/themes.ts (THEMES). */
+  --bg: #f4f6fb;
+  --bg-2: #ffffff;
+  --card: #ffffff;
+  --card-border: rgba(15, 23, 42, 0.10);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #0284c7;
+  --accent-2: #0d9488;
+  --danger: #dc2626;
+  --ok: #059669;
+  --radius: 20px;
+  /* §AM Stream 8 — glassy drawer tokens. --glass-bg is derived from
+   * the active theme's --bg-2, so every theme gets matching glass;
+   * the rgba() line is the fallback for engines without color-mix
+   * (the var() line is then invalid and the rgba() stands). The
+   * static backdrop blur is NOT motion — reduced-motion kills the
+   * animations/transitions, the blur itself stays. */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg: color-mix(in srgb, var(--bg-2) 72%, transparent);
+  --glass-border: rgba(15, 23, 42, 0.12);
+  --glass-border: color-mix(in srgb, var(--text) 12%, transparent);
+  --glass-blur: 18px;
+  --glass-saturate: 1.5;
+  --glass-glow: rgba(2, 132, 199, 0.16);
+}
+
+/* Stream 5 — SEVEN THEMES (§E4). :root IS the Dark theme. Each
+ * `html[data-theme="…"]` block redefines the same variables; the
+ * maps are mirrored in src/modules/settings/themes.ts (THEMES) —
+ * change a colour in BOTH places. `applyTheme()` sets data-theme. */
+html[data-theme="light"] {
+  --bg: #f4f6fb;
+  --bg-2: #ffffff;
+  --card: #ffffff;
+  --card-border: rgba(15, 23, 42, 0.10);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #0284c7;
+  --accent-2: #0d9488;
+  --danger: #dc2626;
+  --ok: #059669;
+}
+html[data-theme="dark"] {
+  --bg: #0b1020;
+  --bg-2: #111832;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --text: #eef2ff;
+  --muted: #9aa5c4;
+  --accent: #7dd3fc;
+  --accent-2: #2dd4bf;
+  --danger: #f87171;
+  --ok: #34d399;
+}
+html[data-theme="midnight"] {
+  --bg: #050816;
+  --bg-2: #0a1128;
+  --card: rgba(147, 197, 253, 0.07);
+  --card-border: rgba(147, 197, 253, 0.16);
+  --text: #dbeafe;
+  --muted: #93a4c8;
+  --accent: #60a5fa;
+  --accent-2: #5eead4;
+  --danger: #f87171;
+  --ok: #34d399;
+}
+html[data-theme="emerald"] {
+  --bg: #04120d;
+  --bg-2: #06231a;
+  --card: rgba(167, 243, 208, 0.07);
+  --card-border: rgba(167, 243, 208, 0.16);
+  --text: #d1fae5;
+  --muted: #7fb89f;
+  --accent: #34d399;
+  --accent-2: #6ee7b7;
+  --danger: #f87171;
+  --ok: #4ade80;
+}
+html[data-theme="purple"] {
+  --bg: #150826;
+  --bg-2: #221040;
+  --card: rgba(221, 214, 254, 0.08);
+  --card-border: rgba(221, 214, 254, 0.18);
+  --text: #ede9fe;
+  --muted: #b7a8d9;
+  --accent: #c4b5fd;
+  --accent-2: #f0abfc;
+  --danger: #f87171;
+  --ok: #34d399;
+}
+html[data-theme="sunset"] {
+  --bg: #1c0f08;
+  --bg-2: #2a1a0e;
+  --card: rgba(254, 215, 170, 0.08);
+  --card-border: rgba(254, 215, 170, 0.18);
+  --text: #ffedd5;
+  --muted: #d6a97c;
+  --accent: #fb923c;
+  --accent-2: #f472b6;
+  --danger: #f87171;
+  --ok: #4ade80;
+}
+html[data-theme="teal"] {
+  --bg: #04202a;
+  --bg-2: #07303d;
+  --card: rgba(153, 246, 228, 0.07);
+  --card-border: rgba(153, 246, 228, 0.16);
+  --text: #ccfbf1;
+  --muted: #7fb3ad;
+  --accent: #2dd4bf;
+  --accent-2: #38bdf8;
+  --danger: #f87171;
+  --ok: #34d399;
+}
+html[data-theme="light"] .state-pill.state-listening { border-color: rgba(220, 38, 38, 0.5); color: #b91c1c; }
+html[data-theme="light"] .state-pill.state-speaking { border-color: rgba(2, 132, 199, 0.5); color: #075985; }
+html[data-theme="light"] .state-pill.state-processing { border-color: rgba(13, 148, 136, 0.5); color: #0f766e; }
+html[data-theme="light"] .state-pill.state-continuous { border-color: rgba(5, 150, 105, 0.5); color: #047857; }
+html[data-theme="light"] .reminder-chip { background: rgba(5, 150, 105, 0.1); color: #047857; border-color: rgba(5, 150, 105, 0.35); }
+html[data-theme="light"] .msg-error { color: #b91c1c; }
+html[data-theme="light"] .btn.danger { color: #b91c1c; background: rgba(220, 38, 38, 0.07); }
+html[data-theme="light"] .chip-ready { background: rgba(5, 150, 105, 0.1); color: #047857; border-color: rgba(5, 150, 105, 0.4); }
+html[data-theme="light"] .chip-model_required, html[data-theme="light"] .chip-training_required { background: rgba(217, 119, 6, 0.1); color: #92400e; border-color: rgba(217, 119, 6, 0.4); }
+html[data-theme="light"] .chip-failed { background: rgba(220, 38, 38, 0.08); color: #991b1b; border-color: rgba(220, 38, 38, 0.4); }
+html[data-theme="light"] .chip-testing { background: rgba(2, 132, 199, 0.08); color: #075985; border-color: rgba(2, 132, 199, 0.4); }
+html[data-theme="light"] .voice-card, html[data-theme="light"] .setup-card { box-shadow: 0 12px 40px rgba(15, 23, 42, 0.10); }
+/* Stream 5 — light-theme contrast: the dark-theme warning/notice
+ * colours are unreadable on white, so they get dark equivalents. */
+html[data-theme="light"] .warning-text { color: #b91c1c; }
+html[data-theme="light"] .notice-line { background: rgba(180, 130, 0, 0.1); border-color: rgba(180, 130, 0, 0.45); color: #713f12; }
+html[data-theme="light"] .notice-line.notice-enforced,
+html[data-theme="light"] .notice-line.notice-rejected { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.45); color: #991b1b; }
+html[data-theme="light"] .notice-line.notice-info,
+html[data-theme="light"] .notice-line.notice-migration { background: rgba(2, 132, 199, 0.08); border-color: rgba(2, 132, 199, 0.35); color: #075985; }
+html[data-theme="light"] .enforced-badge { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.45); color: #991b1b; }
+html[data-theme="light"] .status-ready { color: #047857; border-color: rgba(5, 150, 105, 0.5); background: rgba(5, 150, 105, 0.1); }
+html[data-theme="light"] .status-missing { color: #92400e; border-color: rgba(217, 119, 6, 0.5); background: rgba(217, 119, 6, 0.1); }
+html[data-theme="light"] .primary-badge { background: rgba(2, 132, 199, 0.12); border-color: rgba(2, 132, 199, 0.45); color: #075985; }
+/* Stream 5 — TEXT SIZE (§A7). The stylesheet is px-based, so the
+ * root font-size alone cannot scale it; the main reading text in the
+ * panel and the main card is scaled explicitly. Medium is the
+ * unscaled default. */
+html[data-font-size="small"] { font-size: 14px; }
+html[data-font-size="medium"] { font-size: 16px; }
+html[data-font-size="large"] { font-size: 19px; }
+html[data-font-size="small"] .client-section p,
+html[data-font-size="small"] .client-section li,
+html[data-font-size="small"] .live-row,
+html[data-font-size="small"] .field small,
+html[data-font-size="small"] .privacy-note,
+html[data-font-size="small"] .privacy-list,
+html[data-font-size="small"] .registry-msg,
+html[data-font-size="small"] .notice-line,
+html[data-font-size="small"] .diag-list li,
+html[data-font-size="small"] .transcript-list li,
+html[data-font-size="small"] .honest-note,
+html[data-font-size="small"] .mic-hint,
+html[data-font-size="small"] .brand p { font-size: 12.5px; }
+html[data-font-size="large"] .client-section p,
+html[data-font-size="large"] .client-section li,
+html[data-font-size="large"] .live-row,
+html[data-font-size="large"] .field small,
+html[data-font-size="large"] .privacy-note,
+html[data-font-size="large"] .privacy-list,
+html[data-font-size="large"] .registry-msg,
+html[data-font-size="large"] .notice-line,
+html[data-font-size="large"] .diag-list li,
+html[data-font-size="large"] .transcript-list li,
+html[data-font-size="large"] .honest-note,
+html[data-font-size="large"] .mic-hint,
+html[data-font-size="large"] .brand p { font-size: 16px; }
+html[data-font-size="small"] .client-section h3,
+html[data-font-size="small"] .theme-picker h3 { font-size: 14px; }
+html[data-font-size="large"] .client-section h3,
+html[data-font-size="large"] .theme-picker h3 { font-size: 17px; }
+/* Stream 5 — Theme picker (mounted in the Client Panel). */
+.theme-picker { margin-top: 18px; border-top: 1px solid var(--card-border); padding-top: 14px; }
+.theme-picker h3 { font-size: 15px; margin: 0 0 8px; }
+.theme-picker p, .theme-picker li { font-size: 13.5px; line-height: 1.6; }
+.theme-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; text-align: left; }
+.theme-btn small { color: var(--muted); font-weight: 400; }
+.theme-btn.active { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif;
+  min-height: 100vh;
+}
+/* §AL animated background — soft sky/teal/amber blobs drifting over the
+ * white default. The layer sits behind the app shell; dark themes get
+ * dimmer blobs below. Disabled under reduced-motion. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 380px at 12% 6%, rgba(2, 132, 199, 0.13), transparent 65%),
+    radial-gradient(620px 420px at 88% 10%, rgba(13, 148, 136, 0.13), transparent 65%),
+    radial-gradient(720px 480px at 50% 108%, rgba(245, 158, 11, 0.09), transparent 65%);
+  animation: al-bg-drift 36s ease-in-out infinite alternate;
+}
+@keyframes al-bg-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(2%, -1.5%, 0) scale(1.06); }
+}
+html[data-theme="dark"] body::before,
+html[data-theme="midnight"] body::before,
+html[data-theme="purple"] body::before,
+html[data-theme="emerald"] body::before,
+html[data-theme="sunset"] body::before,
+html[data-theme="teal"] body::before {
+  background:
+    radial-gradient(560px 380px at 12% 6%, rgba(125, 211, 252, 0.07), transparent 65%),
+    radial-gradient(620px 420px at 88% 10%, rgba(45, 212, 191, 0.07), transparent 65%),
+    radial-gradient(720px 480px at 50% 108%, rgba(45, 212, 191, 0.06), transparent 65%);
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+input, select { font: inherit; color: var(--text); }
+
+.app-shell { max-width: 1200px; margin: 0 auto; padding: 20px 18px 28px; min-height: 100vh; display: flex; flex-direction: column; gap: 18px; position: relative; z-index: 1; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { font-size: 34px; color: var(--accent); text-shadow: 0 0 24px rgba(125, 211, 252, 0.8); }
+.brand h1 { font-size: 22px; margin: 0; letter-spacing: 0.2px; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.state-pill { padding: 7px 13px; border-radius: 999px; font-size: 13px; background: var(--card); border: 1px solid var(--card-border); }
+.state-pill.state-listening { border-color: var(--danger); color: #fecaca; }
+.state-pill.state-speaking { border-color: var(--accent); color: #bae6fd; }
+.state-pill.state-processing { border-color: var(--accent-2); color: #ddd6fe; }
+.icon-btn { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; width: 42px; height: 42px; font-size: 18px; }
+
+.main-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+/* §AL: the settings panel opens as a fixed right drawer, so the main grid stays single-column. */
+.main-grid:has(.settings-panel) { grid-template-columns: 1fr; }
+.voice-card {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 28px 24px; backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+.mic-zone { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
+.mic-btn {
+  position: relative; width: 148px; height: 148px; border-radius: 50%; border: none;
+  background: linear-gradient(135deg, #0284c7, #0d9488);
+  box-shadow: 0 0 0 8px rgba(2, 132, 199, 0.14), 0 18px 44px rgba(2, 132, 199, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.mic-btn:hover { transform: scale(1.04); }
+.mic-btn:active { transform: scale(0.97); }
+.mic-btn.listening { background: linear-gradient(135deg, #dc2626, #f59e0b); animation: pulse 1.6s ease-in-out infinite; }
+.mic-btn.speaking { background: linear-gradient(135deg, #0891b2, #0d9488); }
+.mic-icon { font-size: 56px; }
+.mic-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.mic-ring { position: absolute; inset: -14px; border-radius: 50%; border: 2px solid rgba(248, 113, 113, 0.7); animation: ring 1.6s ease-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.18), 0 18px 44px rgba(220, 38, 38, 0.4); } 50% { box-shadow: 0 0 0 16px rgba(220, 38, 38, 0.08), 0 18px 44px rgba(220, 38, 38, 0.4); } }
+@keyframes ring { from { transform: scale(0.92); opacity: 0.9; } to { transform: scale(1.18); opacity: 0; } }
+.mic-hint { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.mic-status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; display: inline-block; }
+.dot.live { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.reminder-chip { background: rgba(52, 211, 153, 0.15); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35); padding: 2px 9px; border-radius: 999px; font-size: 12px; }
+
+.waveform { width: 100%; height: 72px; margin: 18px 0 6px; }
+.controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 8px 0 4px; }
+.btn { padding: 12px 22px; border-radius: 999px; border: 1px solid var(--card-border); background: var(--card); font-weight: 600; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
+.btn.primary { background: linear-gradient(135deg, #0284c7, #0d9488); border: none; color: #fff; }
+.btn.danger { background: rgba(248, 113, 113, 0.16); border: 1px solid rgba(248, 113, 113, 0.55); color: #fecaca; }
+.error-banner { margin-top: 14px; padding: 13px 15px; border-radius: 12px; background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4); font-size: 14px; line-height: 1.5; }
+.link-btn { background: none; border: none; color: var(--accent); text-decoration: underline; margin-left: 8px; }
+
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.panel { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; min-height: 150px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05); }
+.panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
+.panel p, .panel li { font-size: 14px; line-height: 1.6; }
+.empty { color: var(--muted); }
+.interim { color: var(--accent); }
+.transcript-list, .message-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.transcript-list time { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.msg-error { color: #fca5a5; }
+.msg-info { color: var(--muted); }
+.honest-note { margin: 16px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.detector-panel { margin-top: 14px; min-height: 0; }
+.detector-state { margin: 0 0 10px; }
+
+.settings-panel { background: var(--bg-2); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 20px; position: sticky; top: 16px; }
+.settings-head { display: flex; justify-content: space-between; align-items: center; }
+.settings-head h2 { margin: 0; font-size: 18px; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; font-size: 14px; }
+.field small { color: var(--muted); line-height: 1.5; }
+.field select, .field input[type="text"] { background: var(--bg-2); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
+.field input[type="range"] { width: 100%; accent-color: var(--accent-2); }
+.switch-row { flex-direction: row; justify-content: space-between; align-items: center; }
+.switch { width: 52px; height: 30px; border-radius: 999px; border: 1px solid var(--card-border); background: #334155; position: relative; padding: 0; }
+.switch.on { background: #0284c7; }
+.switch .knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left 0.2s ease; }
+.switch.on .knob { left: 25px; }
+.privacy { margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 14px; }
+.privacy h3 { font-size: 14px; margin: 0 0 8px; }
+.privacy ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+.footer { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; justify-content: center; padding-top: 4px; }
+.recovery { text-align: center; padding: 60px 20px; }
+
+/* Stream 3 — Admin phrase/model tables, status chips, error log, privacy */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.data-table th, .data-table td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--card-border); vertical-align: top; line-height: 1.5; }
+.data-table th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.data-table code { font-size: 12px; word-break: break-all; }
+.data-table small { color: var(--muted); }
+.chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip-ready { background: rgba(52, 211, 153, 0.15); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.4); }
+.chip-model_required, .chip-training_required { background: rgba(251, 191, 36, 0.12); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
+.chip-unsupported { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.4); }
+.chip-failed { background: rgba(248, 113, 113, 0.12); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.4); }
+.chip-testing { background: rgba(125, 211, 252, 0.12); color: #bae6fd; border: 1px solid rgba(125, 211, 252, 0.4); }
+.privacy-note { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
+.privacy-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.privacy-list strong { color: var(--text); }
+.log-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; }
+.log-list li { background: rgba(0, 0, 0, 0.25); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 11px; word-break: break-word; }
+.log-list time { color: var(--muted); font-size: 12px; }
+.privacy-panel { max-height: calc(100vh - 120px); overflow-y: auto; }
+.admin-panel { max-height: calc(100vh - 120px); overflow-y: auto; }
+/* P3 follow-up (25 Nov 2026) — landing room: the panel is the last
+   thing on the page and only 100vh-120 tall, so at max scroll its
+   heading could only reach ~100px from the viewport top (panel +
+   footer below it). 200px of space below the panel lets the heading
+   reach the top. The panel mounts only when view === 'admin', so the
+   client dashboard is unaffected. */
+.admin-panel { margin-bottom: 200px; }
+
+@media (max-width: 860px) {
+  .main-grid:has(.settings-panel) { grid-template-columns: 1fr; }
+  .settings-panel { position: static; }
+  .panels { grid-template-columns: 1fr; }
+  .mic-btn { width: 124px; height: 124px; }
+  .mic-icon { font-size: 46px; }
+  .voice-card { padding: 22px 16px; }
+  .brand h1 { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mic-btn.listening, .mic-ring { animation: none; }
+  .mic-btn { transition: none; }
+}
+
+/* First-run setup wizard (Stream 2) */
+.setup-card {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 28px 24px; backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+.setup-card h2 { margin: 6px 0 8px; font-size: 22px; }
+.setup-desc { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 8px 0; }
+.setup-progress { display: flex; gap: 8px; }
+.setup-dot { width: 26px; height: 6px; border-radius: 999px; background: #334155; }
+.setup-dot.done { background: linear-gradient(135deg, #0284c7, #0d9488); }
+.setup-step { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6; }
+.setup-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 22px; }
+.level-meter { width: 100%; height: 18px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--card-border); overflow: hidden; }
+.level-fill { height: 100%; background: linear-gradient(90deg, #34d399, #38bdf8, #0d9488); transition: width 0.08s linear; }
+
+@media (max-width: 860px) {
+  .setup-card { padding: 22px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-fill { transition: none; }
+}
+
+/* Admin Panel — Voice Agent Settings */
+.admin-btn { padding: 9px 16px; font-size: 13.5px; }
+.security-banner { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.45); font-size: 13px; line-height: 1.6; color: #fde68a; }
+.admin-section { margin-top: 18px; border-top: 1px solid var(--card-border); padding-top: 14px; }
+.admin-section h3 { font-size: 15px; margin: 0 0 8px; }
+
+/* Finalization round (Worker C, 18 Nov 2026) — premium animated admin/client
+   sections: gentle fade/slide-in on mount, animated chart bars, logo previews. */
+@keyframes final-fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.final-fade-in { animation: final-fade-in 0.45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .final-fade-in { animation: none; } }
+.final-bar-chart { display: block; margin: 8px 0; }
+.final-bar-chart .final-bar { fill: var(--accent, #4f46e5); transition: height 0.4s ease, y 0.4s ease; }
+.final-bar-chart text { fill: var(--text-muted, #666); }
+.final-logo-preview { display: block; max-width: 160px; max-height: 80px; margin: 8px 0; border-radius: 8px; }
+.current-phrase { font-size: 15px; }
+.admin-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.notice { margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 13.5px; line-height: 1.6; }
+.notice-ok { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); }
+.notice-error { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4); }
+.notice-info { background: rgba(125, 211, 252, 0.1); border: 1px solid rgba(125, 211, 252, 0.35); }
+.support-box { margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.6; }
+.support-box p { margin: 6px 0 0; color: var(--muted); }
+.support-supported { background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.35); }
+.support-needs_training, .support-needs_console_model { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.4); }
+.support-not_configured { background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.35); }
+.engine-status { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
+
+/* Smart wake-word controls + live diagnostics + phrase registry (Stream E) */
+.wake-controls, .diagnostics, .phrase-registry { margin-top: 18px; border-top: 1px solid var(--card-border); padding-top: 14px; }
+.wake-controls h3, .diagnostics h3, .phrase-registry h3 { font-size: 15px; margin: 0 0 8px; }
+.preset-buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.preset-btn.active { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.preset-custom { font-size: 13px; color: var(--muted); }
+.warning-text { color: #fca5a5; }
+.diag-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; line-height: 1.7; }
+.diag-list li { border-bottom: 1px solid rgba(148, 163, 184, 0.12); padding: 3px 0; }
+.phrase-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.phrase-row { border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.phrase-row.disabled { opacity: 0.55; }
+.phrase-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.status-badge { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid; }
+.status-ready { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.1); }
+.status-missing { color: #fcd34d; border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.1); }
+.status-unsupported { color: #cbd5e1; border-color: rgba(148, 163, 184, 0.5); background: rgba(148, 163, 184, 0.1); }
+.primary-badge { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(125, 211, 252, 0.15); border: 1px solid rgba(125, 211, 252, 0.45); color: #bae6fd; }
+.phrase-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.small-btn { padding: 6px 10px; font-size: 12.5px; }
+.add-phrase-row { display: flex; gap: 8px; }
+.add-phrase-row input { flex: 1; }
+.registry-msg { margin-top: 10px; font-size: 13.5px; line-height: 1.5; }
+.d2-field input[type="number"] { width: 100%; }
+
+/* Wave 3 INTEGRATION — 13-section Client Panel, 7-state machine, confirmation, calibration */
+.client-section { margin-top: 18px; border-top: 1px solid var(--card-border); padding-top: 14px; }
+.client-section h3 { font-size: 15px; margin: 0 0 8px; }
+.client-section p, .client-section li { font-size: 13.5px; line-height: 1.6; }
+.live-row { font-size: 13.5px; margin: 6px 0; line-height: 1.5; }
+.live-row .live-source { color: var(--muted); }
+.notice-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.notice-line { font-size: 13px; line-height: 1.5; padding: 8px 10px; border-radius: 10px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.4); color: #fde68a; }
+.notice-line.notice-enforced { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+.notice-line.notice-rejected { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+.notice-line.notice-info, .notice-line.notice-migration { background: rgba(125, 211, 252, 0.08); border-color: rgba(125, 211, 252, 0.35); color: #bae6fd; }
+.enforced-badge { display: block; margin: 8px 0; padding: 9px 11px; border-radius: 10px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca; font-size: 13px; line-height: 1.5; }
+.confirm-box { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.5); font-size: 14px; line-height: 1.6; }
+.confirm-box p { margin: 4px 0; }
+.hint-text { margin-top: 10px; color: var(--accent); font-size: 13.5px; text-align: center; }
+.continuous-countdown { color: var(--accent); font-weight: 600; }
+.calibration-steps { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; line-height: 1.6; }
+.profile-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.profile-row { border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.state-pill.state-wake-standby { border-color: #64748b; color: #cbd5e1; }
+.state-pill.state-interrupted { border-color: var(--danger); color: #fecaca; }
+.state-pill.state-continuous { border-color: var(--ok); color: #a7f3d0; }
+.state-pill.state-returning-to-standby { border-color: #64748b; color: #cbd5e1; }
+.mic-btn.interrupted, .mic-btn.continuous { background: linear-gradient(135deg, #dc2626, #f59e0b); }
+[dir="rtl"] .settings-panel, [dir="rtl"] .voice-card { text-align: right; }
+[dir="rtl"] .transcript-list time { margin-left: 0; margin-right: 6px; }
+[dir="rtl"] .field small, [dir="rtl"] .privacy-list { text-align: right; }
+/* Phase 10 (22 Nov 2026) — RTL text alignment for the elements that
+ * set an explicit physical `text-align: left` (flexbox row/column
+ * alignment already flips with `dir` on its own; these do not):
+ * dashboard cards, admin data tables, theme buttons, hamburger-drawer
+ * items, and the error/security/licence banners (notifications). The
+ * drawer side-flip itself lives with the drawer rules below. Anything
+ * not listed here (dialogs are plain divs, inputs follow `dir`)
+ * still needs the live-browser RTL check in the Phase 10 report. */
+[dir="rtl"] .dash-card, [dir="rtl"] .theme-btn, [dir="rtl"] .drawer-item { text-align: right; }
+[dir="rtl"] .data-table th, [dir="rtl"] .data-table td { text-align: right; }
+[dir="rtl"] .error-banner, [dir="rtl"] .security-banner, [dir="rtl"] .license-banner { text-align: right; }
+
+@media (max-width: 860px) {
+  .client-section h3 { font-size: 14.5px; }
+  .data-table { font-size: 12px; }
+  .confirm-box { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mic-btn.interrupted, .mic-btn.continuous { animation: none; }
+}
+
+/* ============================================================
+ * §AL Stream 1 (21 Nov 2026) — professional dashboard shell.
+ * Header controls (language + theme on top), hamburger + drawer,
+ * dashboard home grid, category sections, settings drawer, auth
+ * page and license banner. All motion respects reduced-motion.
+ * ============================================================ */
+.assistant-sections { display: flex; flex-direction: column; gap: 18px; }
+.header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.header-control { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.header-control select { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 8px 10px; max-width: 160px; }
+.hamburger-btn { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; width: 42px; height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
+.hamburger-btn span { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--text); transition: transform 0.2s ease, opacity 0.2s ease; }
+.hamburger-btn:hover { border-color: var(--accent); }
+.drawer-overlay { position: fixed; inset: 0; z-index: 55; background: rgba(15, 23, 42, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: drawer-fade-in 0.25s ease-out both; }
+@keyframes drawer-fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* §AM Stream 8 — glassy drawer: translucent panel with backdrop
+ * blur over the page behind it. Transform/opacity motion only;
+ * overscroll-behavior keeps the drawer's own scroll from chaining
+ * into the page behind it. Without backdrop-filter support the
+ * translucent background still shows (no blur) — graceful. */
+.drawer { position: fixed; top: 0; right: 0; height: 100dvh; width: min(340px, 88vw); z-index: 60; background: var(--bg-2); background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border-left: 1px solid var(--glass-border); box-shadow: -16px 0 48px rgba(15, 23, 42, 0.18); transform: translateX(105%); transition: transform 0.25s ease; overflow-y: auto; overscroll-behavior: contain; visibility: hidden; }
+.drawer-open { transform: translateX(0); visibility: visible; }
+/* Glass sheen: a soft diagonal highlight that sweeps once when the
+ * drawer opens — the touch-friendly animation (no hover needed).
+ * Hidden on fine-pointer desktops, where the cursor glow does the
+ * talking, and under reduced motion. Transform-only. */
+.drawer::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.14) 48%, transparent 62%); transform: translateX(-120%); }
+.drawer-open::before { animation: drawer-sheen 0.7s ease-out 0.05s both; }
+@keyframes drawer-sheen { to { transform: translateX(120%); } }
+/* Cursor glow (desktop/web only): a soft radial spot that follows
+ * the pointer inside the drawer. Positioned fixed so it never
+ * drifts when the drawer scrolls; the drawer's own transform makes
+ * it resolve against the drawer. Driven by --glow-x/--glow-y set
+ * from a rAF-throttled pointermove handler — transform/opacity
+ * only, no layout. Hidden by default; only shown for fine pointers
+ * (see the media query below) so touch devices never pay for it. */
+.drawer-glow { display: none; position: fixed; top: 0; left: 0; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, var(--glass-glow) 0%, transparent 65%); opacity: 0; transition: opacity 0.25s ease; transform: translate3d(var(--glow-x, 0px), var(--glow-y, 0px), 0); will-change: transform; }
+.drawer > :not(.drawer-glow) { position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .drawer-glow { display: block; }
+  .drawer::before { display: none; }
+}
+
+/* ============================================================
+ * Glass panels (23 Nov 2026) — Admin, Client and auth panels
+ * share the §AM Stream 8 drawer glass treatment. Spec:
+ * src/modules/settings/themes.ts PANEL_GLASS_SPEC (blur 18px,
+ * saturate 1.5, overlay blur 6px) and src/modules/design-system/
+ * design-tokens.ts PANEL_GLASS. Durations/easings mirror the
+ * Phase 9 MOTION tokens only — entrance 0.5s (durationMs),
+ * exit 0.18s (fastMs), sheen 0.8s (slowMs), easeOut
+ * cubic-bezier(0.22, 1, 0.36, 1); no new durations invented.
+ * The static backdrop blur is NOT motion, so it stays under
+ * reduced motion; the sheen sweep and the entrance/exit
+ * animations are killed there (see the reduced-motion block
+ * below). Without backdrop-filter support the translucent
+ * background still shows (no blur) — graceful, same as .drawer.
+ * NOTE: no overflow rule here on purpose — .admin-panel scrolls
+ * (overflow-y: auto) and the fixed .settings-panel drawer must
+ * keep its own overflow; the sheen animates background-position
+ * instead of transform so it never leaves the panel box.
+ * ============================================================ */
+.glass-panel { position: relative; background: var(--bg-2); background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); }
+/* Sheen: a soft diagonal highlight that sweeps once on mount
+ * (background-position only, so it stays inside the panel). */
+.glass-panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.10) 48%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.10) 52%, transparent 70%); background-size: 250% 100%; background-position: 120% 0; animation: glass-sheen 0.8s ease-out both; }
+@keyframes glass-sheen { to { background-position: -120% 0; } }
+/* Keep panel content above the sheen (same pattern as .drawer). */
+.glass-panel > * { position: relative; z-index: 1; }
+/* Entrance / exit — MOTION durationMs (500) / fastMs (180). The
+ * roots already slide in via dash-slide-in; .glass-panel-enter is
+ * the shared entrance for glass surfaces without their own slide
+ * (auth card, admin root in non-drawer mounts). */
+@keyframes glass-panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes glass-panel-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(8px); } }
+.glass-panel-enter { animation: glass-panel-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.glass-panel-exit { animation: glass-panel-out 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Panel sections are glass cards inside the glass roots. Their
+ * scroll entrance comes from <ScrollReveal> (0.5s easeOut, the
+ * same MOTION durationMs) — no second CSS entrance here, so a
+ * section never animates twice.
+ * Final UI Cleanup (24 Nov 2026): the same glass treatment covers
+ * every dashboard feature section (.dash-section > section) — the
+ * bare <section> panels (Birthdays, Business, My Agents, …) were
+ * the only cards still without it. Static glass only, no sheen
+ * animation, so reduced-motion needs no exception. */
+.glass-admin .admin-section, .glass-client .client-section, .dash-section > section { background: var(--bg-2); background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); border-radius: 14px; padding: 14px; }
+/* Opaque fallback where backdrop-filter is unsupported. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel, .glass-admin .admin-section, .glass-client .client-section, .dash-section > section { background: var(--bg-2); }
+}
+.drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px 8px; }
+.drawer-head strong { font-size: 16px; }
+.drawer-close { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; width: 34px; height: 34px; }
+.drawer-list { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.drawer-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 12px; border: none; border-radius: 12px; background: none; font-size: 14.5px; transition: transform 0.18s ease; }
+.drawer-item:hover { background: var(--card); transform: translateX(2px); }
+.drawer-item small { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 400; }
+.drawer-item-active { background: rgba(2, 132, 199, 0.12); font-weight: 700; }
+.drawer-divider { border-top: 1px solid var(--card-border); margin: 8px 16px; }
+
+.dash-home { display: flex; flex-direction: column; gap: 16px; animation: final-fade-in 0.45s ease-out both; }
+.dash-hero { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: linear-gradient(135deg, rgba(2, 132, 199, 0.10), rgba(13, 148, 136, 0.10)); border: 1px solid var(--card-border); border-radius: 20px; padding: 20px 22px; }
+.dash-hero h2 { margin: 0 0 6px; font-size: 20px; }
+.dash-hero p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.dash-state { flex-shrink: 0; padding: 7px 13px; border-radius: 999px; font-size: 13px; background: var(--card); border: 1px solid var(--card-border); white-space: nowrap; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+/* Mobile horizontal-overflow guard (390px phone): grid/flex items must be
+   allowed to shrink below their content size, and long unbreakable values
+   (e.g. the 64-char SHA-256 in the Download APK section) must wrap —
+   without these a phone scrolls ~228px sideways. min-width: 0 only lets
+   items shrink to their track; overflow-wrap only breaks overlong strings. */
+.dash-home, .main-grid > *, .dash-grid > * { min-width: 0; }
+dd, li { overflow-wrap: anywhere; }
+.dash-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; padding: 18px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; animation: final-fade-in 0.45s ease-out both; }
+.dash-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10); }
+.dash-card-icon { font-size: 26px; color: var(--accent); line-height: 1; }
+.dash-card-label { font-size: 16px; font-weight: 700; }
+.dash-card-tagline { font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.dash-card-count { font-size: 12.5px; font-weight: 600; color: var(--accent); margin-top: 2px; }
+.dash-card-all { background: linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(13, 148, 136, 0.08)); }
+.dash-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dash-nav strong { font-size: 17px; }
+.dash-nav .btn { padding: 9px 16px; font-size: 13.5px; }
+.dash-section-title { font-size: 17px; margin: 2px 0 2px; }
+.dash-section-sub { margin: 0 0 4px; color: var(--muted); font-size: 13.5px; }
+.dash-section { animation: final-fade-in 0.4s ease-out both; }
+
+.main-grid > .settings-panel { position: fixed; top: 0; right: 0; height: 100dvh; width: min(430px, 94vw); z-index: 50; overflow-y: auto; background: var(--bg-2); border-left: 1px solid var(--card-border); border-radius: 0; box-shadow: -16px 0 48px rgba(15, 23, 42, 0.18); animation: dash-slide-in 0.25s ease-out both; }
+@keyframes dash-slide-in { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+.auth-page { max-width: 480px; margin: 48px auto 0; width: 100%; animation: final-fade-in 0.45s ease-out both; }
+.auth-page .brand { margin-bottom: 14px; }
+.license-banner { padding: 13px 15px; border-radius: 14px; background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.45); font-size: 14px; line-height: 1.6; }
+.license-banner p { margin: 4px 0; }
+.license-banner form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 10px; }
+.license-banner label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; flex: 1; min-width: 220px; }
+.license-banner input[type="text"] { background: var(--bg-2); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
+
+@media (max-width: 860px) {
+  .dash-hero { flex-direction: column; align-items: flex-start; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .header-control select { max-width: 128px; }
+  .topbar { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  .dash-home, .dash-card, .dash-section, .main-grid > .settings-panel, .auth-page { animation: none; }
+  .drawer, .drawer-glow, .drawer-item, .hamburger-btn span, .dash-card { transition: none; }
+  /* §AM Stream 8 — glassy drawer under reduced motion: no slide
+   * transition, no sheen sweep, no overlay fade, no cursor glow.
+   * The static backdrop blur is not motion, so it stays. */
+  .drawer::before, .drawer-open::before, .drawer-overlay { animation: none; }
+  .drawer-glow { display: none; }
+  /* Glass panels under reduced motion: no sheen sweep, no
+   * entrance/exit animation. The static backdrop blur is not
+   * motion, so it stays — same rule as the drawer above. */
+  .glass-panel::after, .glass-panel-enter, .glass-panel-exit { animation: none; }
+}
+
+/* ============================================================
+ * Phase 6 (22 Nov 2026) — professional design polish.
+ * Sky/teal brand kept; no new design system. Add-only: button
+ * interaction states, keyboard focus, drawer groups, card pressed
+ * states, RTL drawer/panel placement, help panel. All motion
+ * respects reduced-motion (see the reduced-motion block below).
+ * ============================================================ */
+/* Keyboard focus — visible on every interactive element. */
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, [role="switch"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Buttons: pressed, loading, success, error (disabled already
+ * existed). Loading uses aria-busy, set by the component that is
+ * awaiting work; success/error are opt-in utility classes. */
+.btn:active { transform: translateY(1px) scale(0.98); }
+.btn[aria-busy="true"] { opacity: 0.65; cursor: wait; }
+.btn.is-success { background: rgba(5, 150, 105, 0.12); border-color: rgba(5, 150, 105, 0.55); color: var(--ok); }
+.btn.is-error { background: rgba(220, 38, 38, 0.10); border-color: rgba(220, 38, 38, 0.55); color: var(--danger); }
+.icon-btn:active { transform: scale(0.94); }
+/* Drawer: group headings + pressed/focus states. */
+.drawer-group-label { margin: 12px 16px 2px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.drawer-item:active { transform: scale(0.98); background: var(--card); }
+.drawer-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hamburger-btn:active { transform: scale(0.94); }
+/* Dashboard cards: pressed + keyboard focus states (hover
+ * already existed). */
+.dash-card:active { transform: translateY(0) scale(0.98); }
+.dash-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+/* Help panel. */
+.help-panel h2 { margin: 0; font-size: 18px; }
+/* RTL: the drawer and the settings drawer slide in from the left
+ * instead of the right, and the hover nudge flips direction. */
+[dir="rtl"] .drawer { right: auto; left: 0; border-left: none; border-right: 1px solid var(--glass-border); box-shadow: 16px 0 48px rgba(15, 23, 42, 0.18); transform: translateX(-105%); }
+[dir="rtl"] .drawer-open { transform: translateX(0); }
+[dir="rtl"] .drawer-item:hover { transform: translateX(-2px); }
+[dir="rtl"] .drawer-item small { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .main-grid > .settings-panel { right: auto; left: 0; border-left: none; border-right: 1px solid var(--card-border); box-shadow: 16px 0 48px rgba(15, 23, 42, 0.18); animation-name: dash-slide-in-rtl; }
+@keyframes dash-slide-in-rtl { from { transform: translateX(-40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .icon-btn:active, .drawer-item:active, .hamburger-btn:active, .dash-card:active { transform: none; }
+  [dir="rtl"] .main-grid > .settings-panel { animation: none; }
+}
+
+/* ============================================================
+ * Phase 5 Android rebuild (22 Nov 2026) — mobile-first.
+ * The website and the Android app share this stylesheet (the app
+ * bundles the same build), so these rules serve both; they only
+ * bite where a phone needs them. Add-only: no existing rule is
+ * changed, no theme colour touched. Safe-area insets are no-ops
+ * on devices without a notch/gesture bar (env() falls back to 0).
+ * All new motion is none — these are layout rules, so there is
+ * nothing to disable under reduced motion.
+ * ============================================================ */
+/* Do not let the OS shrink text on rotate; the app sets its own sizes. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* The app shell is the scroll container on a phone: keep the page
+ * from chaining into the OS overscroll glow / pull-to-refresh. */
+body { overscroll-behavior-y: none; }
+/* No grey tap flash on touch; focus-visible (Phase 6) still shows
+ * the keyboard focus ring — tap feedback is the pressed state. */
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+/* Safe areas: keep the header, the drawers and the shell clear of
+ * the notch, the status bar and the gesture bar. The drawer and the
+ * settings panel are full-height fixed panels; their inner padding
+ * already exists, so only the inset is added on top. */
+.app-shell { padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); padding-left: calc(18px + env(safe-area-inset-left, 0px)); padding-right: calc(18px + env(safe-area-inset-right, 0px)); }
+.drawer { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.main-grid > .settings-panel { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* Coarse pointers (phones/tablets): primary controls get a 44px
+ * minimum touch target. Text inputs and selects keep their own
+ * sizing; only tappable controls are raised, and only on touch. */
+@media (pointer: coarse) {
+  .btn, .icon-btn, .hamburger-btn, .drawer-item, .dash-card,
+  .permission-row-main, .drawer-close {
+    min-height: 44px;
+  }
+  .hamburger-btn { width: 44px; height: 44px; }
+  .drawer-close { width: 44px; height: 44px; }
+}
+
+/* ============================================================
+ * Phase 9 — Animations (22 Nov 2026).
+ * Scroll-based layered showcase, Aceternity-style 3D cards,
+ * scroll reveal, magnetic buttons, page transitions.
+ * NOTE: the Phase 7/8 supplied reference files were NOT FOUND
+ * anywhere in the workspace (Phase 1 finding) — these are
+ * original implementations of the behaviour specs + the ORA
+ * SWISS master reference. No animation library was added
+ * (no GSAP/Motion in package.json); the stack is React state +
+ * rAF-throttled scroll progress + CSS transforms only, so the
+ * bundle does not grow with a duplicate animation library.
+ * All motion is transform/opacity-only, never blocks scrolling,
+ * never hides content without a fallback, and is fully static
+ * under prefers-reduced-motion (see the block at the end).
+ * ============================================================ */
+/* ScrollReveal — hidden only until it enters the viewport; the
+ * component renders visible immediately when IntersectionObserver
+ * is unavailable or reduced motion is on. */
+.scroll-reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+.scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
+/* Layered showcase — fixed-size section, absolutely positioned
+ * layers, transforms only (no layout shift). */
+.layered-showcase { position: relative; overflow: hidden; }
+.layered-layer { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.layered-layer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.layered-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1); pointer-events: none; will-change: transform; z-index: 1; }
+.layered-content { position: relative; z-index: 2; }
+/* Showcase orbs (CSS-only layers — no heavy images; the ~2 MB
+ * logo PNGs are deliberately not used here). */
+.layered-orb { position: absolute; border-radius: 50%; filter: blur(2px); }
+.layered-orb-a { width: 220px; height: 220px; right: 6%; top: 8%; background: radial-gradient(circle, rgba(2, 132, 199, 0.28) 0%, transparent 68%); }
+.layered-orb-b { width: 160px; height: 160px; right: 22%; bottom: 6%; background: radial-gradient(circle, rgba(13, 148, 136, 0.26) 0%, transparent 68%); }
+.layered-disc { width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; background: var(--card); border: 1px solid var(--card-border); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12); }
+/* 3D card (Aceternity-style) — perspective on the container,
+ * preserve-3d on body/items, smooth reset on mouse leave. */
+.card-3d-container { perspective: 1000px; }
+.card-3d-body { transform-style: preserve-3d; transition: transform 0.3s ease-out; }
+.card-3d-item { transform-style: preserve-3d; transition: transform 0.3s ease-out; }
+/* Dashboard cards as 3D cards: the reveal/container/body/item
+ * wrappers all stretch so the button fills the grid cell. */
+.dash-card-reveal, .dash-card-3d, .dash-card-3d-body, .dash-card-3d-item { display: flex; }
+.dash-card-reveal > *, .dash-card-3d > *, .dash-card-3d-body > *, .dash-card-3d-item > * { flex: 1; }
+.dash-card-3d-item .dash-card { width: 100%; height: 100%; }
+/* Magnetic button — wrapper translates toward the cursor and
+ * springs back on leave; inner element keeps its own states. */
+.magnetic-wrap { display: inline-block; will-change: transform; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+/* Page transition — view panels (assistant/admin/privacy/help)
+ * crossfade/slide briefly when the view changes. */
+.view-transition { animation: view-fade-in 0.3s ease-out both; }
+/* The dashboard hero is a layered showcase now: its content row
+ * lives inside .layered-content, so the row layout moves there. */
+.dash-hero .layered-content { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+@keyframes view-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 860px) {
+  .dash-hero .layered-content { flex-direction: column; align-items: flex-start; }
+  .layered-orb-a { width: 150px; height: 150px; }
+  .layered-orb-b { width: 110px; height: 110px; }
+  .layered-disc { width: 64px; height: 64px; font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal { opacity: 1; transform: none; transition: none; }
+  .layered-layer { transform: none !important; }
+  .layered-center { transform: translate(-50%, -50%) scale(1) !important; }
+  .card-3d-container, .card-3d-body, .card-3d-item { transition: none; transform: none !important; }
+  .magnetic-wrap { transform: none !important; transition: none; }
+  .view-transition { animation: none; }
+}
+
+/* ============================================================
+ * W5 — Micro-interactions (23 Nov 2026, visual-effects round).
+ * Consistent hover / press / focus treatment for every working
+ * control, using the Phase 9 MOTION tokens as literal values
+ * (src/modules/animation/motion-tokens.ts — plain CSS has no
+ * import, so the token values are translated here):
+ *   fastMs 180     -> 180ms (every micro-interaction below)
+ *   durationMs 500 -> 500ms (entrance/reveal — already used by
+ *                     .scroll-reveal; not repeated here)
+ *   slowMs 800     -> 800ms (cinematic wipes — not used here)
+ *   easeOut        -> cubic-bezier(0.22, 1, 0.36, 1)
+ *                     (power3.out feel)
+ *   easeInOut      -> cubic-bezier(0.76, 0, 0.24, 1)
+ *                     (power4.inOut feel — not used here)
+ * Transform / opacity / colour only — no layout shift. All :hover
+ * rules live inside (hover: hover) and (pointer: fine), so they
+ * never stick on touch; :active press and :focus-visible work on
+ * every pointer. Already covered elsewhere and NOT re-declared:
+ * .mic-btn (hover/active), .drawer-item (hover/active/focus),
+ * .dash-card (hover/active/focus), .hamburger-btn:hover,
+ * the Phase 6 press states (.btn/.icon-btn/.hamburger-btn/
+ * .drawer-item/.dash-card :active), and the global :focus-visible
+ * outline (Phase 6). Hover lifts use translateY, which is
+ * direction-neutral under RTL (unlike the drawer-item translateX
+ * nudge, already flipped for RTL). Not covered, deliberately:
+ * .voice-card/.setup-card (containers, not controls), .chip /
+ * .state-pill / .setup-dot (not interactive), range inputs (no
+ * custom thumb — accent-color only; nothing to transition).
+ * ============================================================ */
+/* Base transition for every button-like control that had a press
+ * state but no transition, so the press now animates instead of
+ * snapping. .switch is here for its background/border; its knob
+ * gets its own retimed transition below. */
+.btn, .icon-btn, .hamburger-btn, .drawer-close, .theme-btn,
+.preset-btn, .small-btn, .admin-btn, .link-btn, .switch {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Panels lift like dashboard cards on hover; the transition is
+ * declared here (add-only) so the original .panel rule is
+ * untouched. */
+.panel {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Text inputs / selects: border + ring animate; the ring itself
+ * is :focus-visible, so a mouse click does not paint it (the
+ * global Phase 6 outline still applies on keyboard focus). */
+.field select, .field input[type="text"], .header-control select,
+.license-banner input[type="text"], .add-phrase-row input,
+.d2-field input[type="number"] {
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.field select:focus-visible, .field input[type="text"]:focus-visible,
+.header-control select:focus-visible,
+.license-banner input[type="text"]:focus-visible,
+.add-phrase-row input:focus-visible,
+.d2-field input[type="number"]:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+}
+/* Switch knob: retimed 200ms -> 180ms (fast token) with the token
+ * easing, as an override — the original .switch .knob rule above
+ * is untouched. */
+.switch .knob {
+  transition: left 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Hover-only effects — fine pointers only, so nothing sticks on
+ * touch. :not(:active) keeps the Phase 6 press state winning
+ * while a button is held: the hover lift never fights the press. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled):not(:active) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12); }
+  .btn.primary:hover:not(:disabled):not(:active) { box-shadow: 0 10px 24px rgba(2, 132, 199, 0.35); }
+  .icon-btn:hover:not(:disabled):not(:active) { transform: translateY(-1px); border-color: var(--accent); }
+  .hamburger-btn:hover:not(:disabled):not(:active) { transform: translateY(-1px); }
+  .drawer-close:hover:not(:disabled):not(:active) { transform: translateY(-1px); border-color: var(--accent); }
+  .theme-btn:hover:not(:disabled):not(:active),
+  .preset-btn:hover:not(:disabled):not(:active),
+  .small-btn:hover:not(:disabled):not(:active),
+  .admin-btn:hover:not(:disabled):not(:active) { transform: translateY(-1px); border-color: var(--accent); }
+  .link-btn:hover:not(:disabled) { color: var(--accent-2); }
+  a:hover { text-decoration-thickness: 2px; }
+  .panel:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10); }
+  .switch:hover { border-color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .icon-btn, .hamburger-btn, .drawer-close, .theme-btn,
+  .preset-btn, .small-btn, .admin-btn, .link-btn, .switch, .panel,
+  .field select, .field input[type="text"], .header-control select,
+  .license-banner input[type="text"], .add-phrase-row input,
+  .d2-field input[type="number"], .switch .knob { transition: none; }
+  .btn:hover, .icon-btn:hover, .hamburger-btn:hover,
+  .drawer-close:hover, .theme-btn:hover, .preset-btn:hover,
+  .small-btn:hover, .admin-btn:hover, .panel:hover { transform: none; }
+  a:hover { text-decoration-thickness: auto; }
+}
+
+/* ============================================================
+ * W6 — Responsive guard (23 Nov 2026, visual-effects round).
+ * Backstop for 390px horizontal overflow: the Lovable package
+ * dashboard scrolled 882px sideways because BrandHeader rendered
+ * the 1254px logo at its natural size. Two rules, both add-only.
+ *  - `overflow-x: clip` (not `hidden`) on html/body: `clip`
+ *    creates no scroll container, so `position: sticky`
+ *    (.settings-panel, styles.css:295) and the fixed drawer keep
+ *    working, and keyboard focus is not trapped — no focusable
+ *    content is placed off-canvas horizontally.
+ *  - Media can never exceed its container: `max-width: 100%` on
+ *    img/video/svg/canvas. `height: auto` on img/video only, so a
+ *    capped image keeps its aspect ratio instead of squashing.
+ *    Class rules outrank this element rule, so fixed-height media
+ *    is untouched: `.layered-layer img` and `.mic-logo` keep
+ *    `height: 100%`, and inline width/height attributes (the 40x40
+ *    BrandHeader logo, the 256px QR codes) still apply.
+ * No new dependency; touch targets and reduced-motion gating are
+ * unchanged (coarse-pointer 44px targets, fine-pointer drawer
+ * glow, the `prefers-reduced-motion` blocks in this file).
+ * ============================================================ */
+html, body { overflow-x: clip; }
+img, video, svg, canvas { max-width: 100%; }
+img, video { height: auto; }
+
+/* ============================================================
+ * Agent A — Premium form system + design-system polish
+ * (23 Nov 2026, JSS UI/UX transformation). Add-only: every rule
+ * below extends the existing .field / .btn / .glass-panel /
+ * .drawer system; no existing rule or value is changed.
+ * Radii 8/12/16/pill, spacing 4–32, motion 180/500/800ms with
+ * easeOut cubic-bezier(0.22, 1, 0.36, 1) match the design tokens.
+ * All colours are theme vars, so this works in all 7 themes.
+ * ============================================================ */
+/* Premium form system — every input type shares one base, one
+ * focus ring, one error state and one disabled state. */
+.field input[type="email"], .field input[type="password"],
+.field input[type="tel"], .field input[type="url"],
+.field input[type="search"], .field input[type="number"],
+.field textarea {
+  background: var(--bg-2);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+  width: 100%;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.field textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+.field select, .field input[type="text"],
+.field input[type="email"], .field input[type="password"],
+.field input[type="tel"], .field input[type="url"],
+.field input[type="search"], .field input[type="number"],
+.field textarea { font: inherit; color: var(--text); }
+.field select:focus-visible, .field input:focus-visible, .field textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+}
+.field input:disabled, .field select:disabled, .field textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 0.8; }
+/* Compact label + error state (used by .field and the shared
+ * premium-ui primitives). */
+.field-label { font-weight: 600; font-size: 13px; }
+.field-error input, .field-error select, .field-error textarea { border-color: var(--danger); }
+.field-error input:focus-visible, .field-error select:focus-visible, .field-error textarea:focus-visible {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+.field-error-text { color: var(--danger); font-weight: 600; font-size: 12.5px; line-height: 1.5; }
+/* Button hierarchy — primary gradient already existed; secondary
+ * is glass, ghost is borderless, icon-only is a 44px square. */
+.btn.secondary {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+.btn.ghost { background: none; border-color: transparent; box-shadow: none; }
+.btn.icon-only { min-width: 44px; width: 44px; height: 44px; padding: 0; border-radius: 12px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* Glass surface refinements — subtle top highlight + soft shadow
+ * on top of the existing blur/border (values unchanged). */
+.glass-panel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 28px rgba(15, 23, 42, 0.08);
+}
+/* Section spacing rhythm — the dashboard sections were separated
+ * by 18px gaps plus per-section margins; one 16px rhythm now. */
+.assistant-sections { gap: 16px; }
+.dash-section { display: flex; flex-direction: column; gap: 12px; }
+.dash-section-title { margin: 0; }
+.dash-section-sub { margin: 0; }
+/* Dashboard card status line (voice card: live listening state). */
+.dash-card-status { font-size: 12.5px; font-weight: 600; color: var(--ok); }
+/* Hero mic disc — the SVG icon inside it (replaces the emoji). */
+.layered-disc svg { width: 40px; height: 40px; color: var(--accent); display: block; }
+/* Drawer search + SVG row icons (18-category menu). */
+.drawer-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 16px 4px;
+  padding: 0 12px;
+  min-height: 44px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  color: var(--muted);
+}
+.drawer-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 10px 0;
+  font: inherit;
+  color: var(--text);
+  outline: none;
+}
+.drawer-search input::placeholder { color: var(--muted); }
+.drawer-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18); }
+.drawer-item-icon { display: inline-flex; flex-shrink: 0; color: var(--accent); }
+.drawer-item-icon svg { display: block; }
+.drawer-empty { padding: 12px 16px; color: var(--muted); font-size: 14px; list-style: none; }
+/* Detector status row — the single concise pill that replaced the
+ * raw Wake-word detector panel in the main user view. */
+.detector-status { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.detector-status-label { color: var(--muted); font-size: 13px; }
+/* Skeleton shimmer + empty state (shared with premium-ui.css). */
+.skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--card) 25%, var(--bg-2) 50%, var(--card) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 800ms linear infinite;
+}
+@keyframes skeleton-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.empty-state { text-align: center; padding: 24px 16px; color: var(--muted); }
+.empty-state strong { display: block; color: var(--text); font-size: 16px; margin-bottom: 6px; }
+.empty-state p { margin: 0; font-size: 14px; line-height: 1.6; }
+/* Header Language/Theme — the shared Select primitive inside the
+ * existing .header-control label (same options, values, handlers). */
+.header-control .premium-select-wrap { display: inline-block; width: auto; }
+.header-control .premium-select { width: auto; max-width: 160px; padding: 8px 36px 8px 10px; }
+.header-control .premium-select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+}
+@media (max-width: 860px) {
+  .header-control .premium-select { max-width: 128px; }
+}
+@media (max-width: 390px) {
+  /* 390px guard: hero, drawer search and header controls stay
+   * inside the viewport (0px horizontal overflow, as verified). */
+  .dash-hero { padding: 16px; }
+  .drawer-search { margin: 8px 12px 4px; }
+  .drawer-list { padding: 8px 6px; }
+  .top-actions { gap: 8px; }
+  .header-control .premium-select { max-width: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  .field select, .field input, .field textarea,
+  .drawer-search { transition: none; }
+  .drawer-search:focus-within { box-shadow: none; }
+}

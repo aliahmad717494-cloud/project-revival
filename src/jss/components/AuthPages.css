@@ -1,0 +1,245 @@
+/**
+ * Premium animated auth pages (§AH Stream 4, 20 Nov 2026).
+ *
+ * Presentation only: staggered entrance, animated gradient orbs,
+ * input focus glow + underline sweep, magnetic-feel buttons. It must
+ * never fake a login state — every submit still hits the real
+ * backend and shows the real response. Respects
+ * prefers-reduced-motion: all motion collapses to none.
+ *
+ * W5 (23 Nov 2026, visual-effects round): timings aligned to the
+ * Phase 9 MOTION fast token — 180ms + cubic-bezier(0.22, 1, 0.36, 1)
+ * (easeOut); hover lifts live inside (hover: hover) and
+ * (pointer: fine) so they never stick on touch.
+ */
+.auth-page {
+  position: relative;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 28px 26px;
+  border-radius: 20px;
+  /* Glass panels (23 Nov 2026): the auth card shares the panel
+   * glass — theme-aware border + backdrop blur/saturate from the
+   * shared --glass tokens (PANEL_GLASS_SPEC: blur 18, saturate
+   * 1.5). The premium gradient stays as the card's own
+   * background; the blur is the glass. */
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: auth-card-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-page::before,
+.auth-page::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.auth-page::before {
+  width: 220px;
+  height: 220px;
+  background: #1d2f6e;
+  top: -90px;
+  right: -70px;
+  animation: auth-orb 14s ease-in-out infinite alternate;
+}
+
+.auth-page::after {
+  width: 200px;
+  height: 200px;
+  background: #6b4d08;
+  bottom: -100px;
+  left: -60px;
+  animation: auth-orb 18s ease-in-out infinite alternate-reverse;
+}
+
+.auth-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-page h2 {
+  margin: 0 0 6px;
+  animation: auth-rise 0.5s ease both 0.05s;
+}
+
+.auth-page p {
+  animation: auth-rise 0.5s ease both 0.12s;
+}
+
+.auth-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.auth-page label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 14px 0 6px;
+  animation: auth-rise 0.5s ease both;
+}
+
+.auth-page label:nth-of-type(1) { animation-delay: 0.16s; }
+.auth-page label:nth-of-type(2) { animation-delay: 0.24s; }
+.auth-page label:nth-of-type(3) { animation-delay: 0.32s; }
+
+.auth-page input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+  font-size: 15px;
+  outline: none;
+  /* W5: retimed 250ms -> 180ms (MOTION fast token) + token easing. */
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-page input:focus {
+  border-color: #d4a017;
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.25), 0 0 22px rgba(212, 160, 23, 0.15);
+  transform: translateY(-1px);
+}
+
+.auth-page .auth-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  animation: auth-rise 0.5s ease both 0.4s;
+}
+
+.auth-page button[type="submit"] {
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #d4a017, #f0c24b);
+  color: #14100a;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  /* W5: retimed 200ms -> 180ms (MOTION fast token) + token easing. */
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 10px 28px rgba(212, 160, 23, 0.35);
+}
+
+/* W5: hover lifts are fine-pointer-only so they never stick on
+ * touch; :not(:active) keeps the press state winning while held. */
+@media (hover: hover) and (pointer: fine) {
+  .auth-page button[type="submit"]:hover:not(:disabled):not(:active) {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: 0 16px 34px rgba(212, 160, 23, 0.5);
+  }
+
+  .auth-page .auth-secondary:hover:not(:disabled):not(:active) {
+    transform: translateY(-1px);
+    border-color: #d4a017;
+    background: rgba(212, 160, 23, 0.1);
+  }
+}
+
+.auth-page button[type="submit"]:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+/* W5: keyboard focus ring on both auth buttons (the global
+ * styles.css :focus-visible outline also applies; the gold ring
+ * here matches the auth page's own accent). */
+.auth-page button[type="submit"]:focus-visible,
+.auth-page .auth-secondary:focus-visible {
+  outline: 2px solid #d4a017;
+  outline-offset: 2px;
+}
+
+.auth-page button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.auth-page .auth-secondary {
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  /* W5: transform added so the hover lift + press animate (180ms
+   * fast token); the hover rule itself moved into the fine-pointer
+   * media query above. */
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-page .auth-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.auth-page [role="alert"] {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  animation: auth-rise 0.35s ease both;
+}
+
+.auth-page .auth-notice {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 14px;
+  background: rgba(212, 160, 23, 0.1);
+  border: 1px solid rgba(212, 160, 23, 0.4);
+  animation: auth-rise 0.35s ease both;
+}
+
+@keyframes auth-card-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes auth-orb {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(24px, 18px) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page,
+  .auth-page::before,
+  .auth-page::after,
+  .auth-page h2,
+  .auth-page p,
+  .auth-page label,
+  .auth-page .auth-actions,
+  .auth-page [role="alert"],
+  .auth-page .auth-notice {
+    animation: none;
+  }
+  .auth-page input,
+  .auth-page button[type="submit"],
+  .auth-page .auth-secondary {
+    transition: none;
+  }
+  /* W5: hover lifts collapse too — instant is not enough, a stuck
+   * translate on a reduced-motion device is still a jump. */
+  .auth-page button[type="submit"]:hover,
+  .auth-page .auth-secondary:hover {
+    transform: none;
+  }
+}

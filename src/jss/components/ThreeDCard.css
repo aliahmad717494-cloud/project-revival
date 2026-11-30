@@ -1,0 +1,78 @@
+/**
+ * W4 visual-effects round (23 Nov 2026) — 3D card highlight + depth.
+ *
+ * Companion to ThreeDCard.tsx. Kept in its own file so src/styles.css
+ * (owned by another worker this wave) is untouched.
+ *
+ * - .card-3d-container gets position: relative so the highlight can
+ *   sit exactly over the card; no offsets, so no layout shift.
+ * - .card-3d-highlight is an absolutely positioned, pointer-events:
+ *   none sheen: a soft radial gradient centred on --mx/--my (the
+ *   pointer position, set inline by CardContainer on pointermove).
+ *   Opacity only — transform/opacity, zero layout shift. The gradient
+ *   itself is mostly transparent, so text stays readable under it.
+ * - Under prefers-reduced-motion the highlight is removed entirely.
+ * - .theme-card-3d-* / .plan-card-3d-* stretch the 3D wrappers so the
+ *   working control inside each card fills its grid cell (same
+ *   pattern as .dash-card-3d-* in styles.css).
+ */
+
+.card-3d-container {
+  position: relative;
+}
+
+.card-3d-highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 42%,
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+/* Theme-picker cards: the button fills its 3D wrapper. */
+.theme-card-3d,
+.theme-card-3d-body,
+.theme-card-3d-item {
+  display: flex;
+}
+
+.theme-card-3d > *,
+.theme-card-3d-body > *,
+.theme-card-3d-item > * {
+  flex: 1;
+}
+
+.theme-card-3d-item .theme-btn {
+  width: 100%;
+  height: 100%;
+}
+
+/* Subscription plan cards: the plan content fills its 3D wrapper. */
+.plan-card-3d,
+.plan-card-3d-body,
+.plan-card-3d-item {
+  display: flex;
+}
+
+.plan-card-3d > *,
+.plan-card-3d-body > *,
+.plan-card-3d-item > * {
+  flex: 1;
+}
+
+.plan-card-3d-item .plan-card-content {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-3d-highlight {
+    display: none;
+  }
+}

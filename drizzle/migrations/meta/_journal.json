@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796047591420,
+      "tag": "0000_jss_core_0001_0010",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796047697248,
+      "tag": "0001_jss_admin_social_0011_0017",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796047782255,
+      "tag": "0002_jss_functions_storage_0018_0022",
+      "breakpoints": true
+    }
+  ]
+}

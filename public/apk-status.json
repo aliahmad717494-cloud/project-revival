@@ -1,0 +1,32 @@
+{
+  "apk": {
+    "fileName": "jss.apk",
+    "urlPath": "/jss.apk",
+    "sizeBytes": 161687857,
+    "sizeDisplay": "154.20 MB",
+    "sha256": "0b33adfb40cb859362a0afb2c4ab7eb14f6cc98d2f148c61888a287848e5faab",
+    "buildDate": "2026-11-22",
+    "isKnownOldBuild": false
+  },
+  "copies": [
+    {
+      "path": "public/jss.apk",
+      "exists": true,
+      "sha256": "0b33adfb40cb859362a0afb2c4ab7eb14f6cc98d2f148c61888a287848e5faab",
+      "matchesCanonical": true
+    },
+    {
+      "path": "dist/jss.apk",
+      "exists": true,
+      "sha256": "0b33adfb40cb859362a0afb2c4ab7eb14f6cc98d2f148c61888a287848e5faab",
+      "matchesCanonical": true
+    },
+    {
+      "path": "android/app/src/main/assets/public/jss.apk",
+      "exists": false,
+      "sha256": null,
+      "matchesCanonical": false
+    }
+  ],
+  "knownOldSha256": "e26ced21d6e6fffa50e592eb33b36f06518268763a1ca2c0993c017c33390cc1"
+}

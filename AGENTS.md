@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## JSS migration rules
+- The imported JSS web app lives in src/jss and is mounted client-only from src/routes/index.tsx; it uses mic, speech and ONNX at import time.
+- Every file in src/jss carries `// @ts-nocheck`: it was written against looser compiler settings; keep it until a file is rewritten.
+- The source's Supabase Edge Functions live in src/lib/edge and are served by src/routes/api/public/functions/v1/$.tsx; edge functions cannot deploy on this stack. Each handler does its own auth.
+- getSupabaseFunctionsBase() in src/jss/modules/config.ts points at that same-origin route in the browser.

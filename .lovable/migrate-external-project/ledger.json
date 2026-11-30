@@ -1,0 +1,13 @@
+[
+ {"capability":"web app code","source":"src/ (Vite React 19 SPA)","outcome":"migrate","status":"done","next_action":"mounted client-only at / from src/jss"},
+ {"capability":"schema 0001-0022, 0024-0027","source":"supabase/verified-apply-pack + migrations","outcome":"migrate","status":"done","next_action":"none"},
+ {"capability":"knowledge base backfill 0023 (~900 facts)","source":"supabase/migrations/0023_kb_backfill.sql","outcome":"migrate","status":"pending","next_action":"load seed rows"},
+ {"capability":"edge functions (12)","source":"supabase/functions","outcome":"migrate","status":"done","next_action":"served at /api/public/functions/v1/*"},
+ {"capability":"storage buckets","source":"0008/0019","outcome":"migrate","status":"partial","next_action":"apk/community buckets are private: workspace blocks public buckets"},
+ {"capability":"records","source":"none attached","outcome":"migrate","status":"pending","next_action":"request CSV/JSON export"},
+ {"capability":"auth identities","source":"none attached","outcome":"migrate","status":"pending","next_action":"request user export"},
+ {"capability":"provider secrets (CMC, Gemini, OpenAI, Groq, CACHE_REFRESH_SECRET)","source":"edge function env","outcome":"preserve","status":"pending","next_action":"request when verifying"},
+ {"capability":"cache-refresh schedule","source":"external scheduler","outcome":"preserve","status":"pending","next_action":"schedule after CACHE_REFRESH_SECRET"},
+ {"capability":"Node server (server/, SQLite, ~hundreds of /api/v1 routes)","source":"server/","outcome":"not portable as-is","status":"blocked","next_action":"features without a Supabase port stay unavailable; port on request"},
+ {"capability":"Android app","source":"android/","outcome":"out of scope","status":"blocked","next_action":"native app cannot be built here"}
+]

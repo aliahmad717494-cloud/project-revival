@@ -1,0 +1,28 @@
+/* W3 — Scroll effects (23 Nov 2026, visual-effects round).
+ * ScrollProgress bar: fixed to the top of the viewport, 3px tall,
+ * pointer-events none so it never intercepts taps. The fill is a
+ * scaleX transform (see ScrollProgress.tsx) — width never changes,
+ * so there is no layout shift. z-index 45 sits above page content
+ * but below the drawer (60), its overlay (55) and the settings
+ * panel (50), so the bar never draws over an open overlay. The
+ * gradient reuses the theme --accent / --accent-2 tokens. Under
+ * prefers-reduced-motion the component renders a static full-width
+ * bar (scaleX 1, no listener); no CSS override is needed. */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--accent, #0284c7), var(--accent-2, #0d9488));
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
