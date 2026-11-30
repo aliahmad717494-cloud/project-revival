@@ -22,6 +22,13 @@
       "when": 1796047782255,
       "tag": "0002_jss_functions_storage_0018_0022",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796051698694,
+      "tag": "0003_scope_social_reads",
+      "breakpoints": true
     }
   ]
 }
