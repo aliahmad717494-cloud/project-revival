@@ -29,6 +29,13 @@
       "when": 1796051698694,
       "tag": "0003_scope_social_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796113422568,
+      "tag": "0004_community_media_reads_signed_in_only",
+      "breakpoints": true
     }
   ]
 }
