@@ -1,1 +1,59 @@
+# Lovable project config (Batch A, Lovable-repo completion round, 1 Dec 2026).
+# The [functions.*] sections below mirror the Main tree's
+# supabase/config.toml (12 functions). verify_jwt = false ONLY where
+# the function must work without a user JWT: health (public status),
+# auth-guard (pre-sign-in login protection), admin-bootstrap (the
+# first admin cannot exist yet to sign in — gated instead by the
+# ADMIN_BOOTSTRAP_TOKEN secret), and cache-refresh (server-to-server
+# trigger authenticated by the x-cache-refresh-secret header).
+# Every other function requires a JWT (verify_jwt = true) AND checks
+# the caller inside the function (requireAuth / app_admins).
 project_id = "cujnpblcticflbbrviog"
+
+[functions.health]
+verify_jwt = false
+
+[functions.auth-guard]
+# No JWT: the guard must work BEFORE sign-in (that is the point).
+verify_jwt = false
+
+[functions.admin-bootstrap]
+# No JWT: the first admin cannot exist yet to sign in. Gated instead
+# by the ADMIN_BOOTSTRAP_TOKEN Edge Function secret.
+verify_jwt = false
+
+[functions.cache-refresh]
+# No JWT: server-to-server trigger authenticated by the
+# x-cache-refresh-secret header (CACHE_REFRESH_SECRET).
+verify_jwt = false
+
+[functions.auth-bridge]
+verify_jwt = true
+
+[functions.chat]
+verify_jwt = true
+
+[functions.prices]
+verify_jwt = true
+
+[functions.plans]
+verify_jwt = true
+
+[functions.briefing]
+verify_jwt = true
+
+[functions.feedback]
+# JWT required: submit + own-list are per-user (requireAuth), admin
+# triage/notes are role-checked inside the function (app_admins).
+verify_jwt = true
+
+[functions.username-claim]
+# JWT required. Only writer of user_profiles.username on the
+# Supabase path.
+verify_jwt = true
+
+[functions.admin-accounts]
+# JWT required + app_admins membership checked inside the function
+# (NOT via requireAuth — the acting admin's own suspension status is
+# deliberately not re-checked, so one admin can unsuspend another).
+verify_jwt = true

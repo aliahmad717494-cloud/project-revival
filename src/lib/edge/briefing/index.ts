@@ -64,7 +64,7 @@
 //   supabase/BRIEFING.md. Do not silently add the gate.
 import { errorResponse, json, methodNotAllowed, readJson } from "../_shared/http.ts";
 import { requireAdminUser, requireAuth } from "../_shared/auth.ts";
-import { serve, type Clients } from "../_shared/entry.ts";
+import type { Clients } from "../_shared/entry.ts";
 import { computeChange } from "../_shared/prices.ts";
 import type { BriefingAdminFeature, BriefingSettings, Db } from "../_shared/types.ts";
 
@@ -593,4 +593,3 @@ export async function handleBriefing(req: Request, clients: Clients): Promise<Re
     return errorResponse(e);
   }
 }
-

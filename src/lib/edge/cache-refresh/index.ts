@@ -38,7 +38,7 @@
 // nothing refreshes and the `prices` function keeps serving the last
 // cached rows, labelled stale. No 24/7 is claimed.
 import { errorResponse, json, methodNotAllowed } from "../_shared/http.ts";
-import { serve, type Clients } from "../_shared/entry.ts";
+import type { Clients } from "../_shared/entry.ts";
 import {
   cmcKeysFromEnv,
   getCachedValue,
@@ -620,4 +620,3 @@ export async function handleCacheRefresh(
     return errorResponse(e);
   }
 }
-

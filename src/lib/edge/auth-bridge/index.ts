@@ -14,7 +14,7 @@
 // paths do not share a stored password.
 import { err, errorResponse, json, methodNotAllowed, readJson } from "../_shared/http.ts";
 import { requireAuth } from "../_shared/auth.ts";
-import { serve, type Clients } from "../_shared/entry.ts";
+import type { Clients } from "../_shared/entry.ts";
 import { ADMIN_EMAIL, utcDay } from "../_shared/types.ts";
 
 export interface AuthBridgeBody {
@@ -112,4 +112,3 @@ export async function handleAuthBridge(req: Request, clients: Clients): Promise<
     return errorResponse(e);
   }
 }
-

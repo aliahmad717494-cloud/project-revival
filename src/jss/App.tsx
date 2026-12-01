@@ -70,6 +70,16 @@ import { isNative } from './modules/platform';
 import type { CallChannel } from './modules/contacts/contacts';
 /* MASTER FINAL (Stream 7) — the Stream 1–6 sections, mounted below. */
 import LoginPage from './components/LoginPage';
+/* Q1 SIGNUP TOGGLE (Batch A, Lovable-repo completion round, 1 Dec 2026,
+   Ali's Q1 order): the signed-out screen offers both Sign in and
+   Create account. The toggle lives HERE in App.tsx — LoginPage.tsx
+   itself is untouched (its §AL header note, "do not mount or link
+   SignupPage from this page", is superseded for the App-level toggle
+   by Ali's Q1 order; the note inside LoginPage is left as-is and the
+   page still contains no signup link). SignupPage already contains
+   both the Node + Supabase signup paths and the 8–15-char password
+   rule; it is only now mounted. Default view stays sign-in. */
+import SignupPage from './components/SignupPage';
 /* Verification + Repair round, Stream S1 — AUTH (22 Nov 2026):
    Supabase JWT session restore / refresh / sign-out, wired next to
    the Node cookie session (which stays the local-dev path). */
@@ -334,6 +344,13 @@ export default function App() {
   const [clientWake, setClientWake] = useState<ClientWakeSettings>(() => loadClientWakeSettings());
   const [role, setRole] = useState<Role>(() => loadRole());
   const [view, setView] = useState<'assistant' | 'admin' | 'privacy' | 'help'>('assistant');
+  // Q1 SIGNUP TOGGLE (Batch A, 1 Dec 2026, Ali's Q1 order): which
+  // half of the signed-out screen shows — 'signin' (default, the
+  // LoginPage mount, unchanged) or 'signup' (the SignupPage mount,
+  // previously unmounted). Declared with the other top-level state
+  // so it sits above every early return (Rules of Hooks). Nothing
+  // else reads it; signing in still goes through handleAuthSuccess.
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   // FINAL REMAINING WORK (27 Nov 2026, Worker 5 — F2 share deep
   // links): the post id from /community/post/:id, or null. Read from
   // the pathname on mount so a direct open / refresh lands on the
@@ -2087,10 +2104,27 @@ export default function App() {
               <span className="brand-mark" aria-hidden>◉</span>
               <div>
                 <h1>Ali AI Voice Agent</h1>
-                <p>Sign in with the account you created on the website.</p>
+                <p>{authMode === 'signup' ? 'Create your account — then sign in with it.' : 'Sign in with the account you created on the website.'}</p>
               </div>
             </div>
-            <LoginPage onSuccess={handleAuthSuccess} />
+            {/* Q1 SIGNUP TOGGLE (Batch A, 1 Dec 2026, Ali's Q1 order):
+                sign-in is the default; "Create account" mounts the
+                existing SignupPage (Node + Supabase paths, 8–15-char
+                password rule) — it was previously unmounted. The
+                LoginPage mount below is unchanged, and SignupPage's
+                onSuccess reuses handleAuthSuccess, exactly like
+                LoginPage's (a verified signup signs straight in;
+                an unverified one shows its "check your email"
+                notice and stays on this screen). */}
+            <div className="auth-toggle" role="tablist" aria-label="Sign in or create account">
+              <button type="button" className="btn" role="tab" aria-selected={authMode === 'signin'} onClick={() => setAuthMode('signin')}>Sign in</button>
+              <button type="button" className="btn" role="tab" aria-selected={authMode === 'signup'} onClick={() => setAuthMode('signup')}>Create account</button>
+            </div>
+            {authMode === 'signup' ? (
+              <SignupPage onSuccess={handleAuthSuccess} />
+            ) : (
+              <LoginPage onSuccess={handleAuthSuccess} />
+            )}
           </div>
         ) : (
           <>

@@ -26,8 +26,14 @@
 // RULES (Node parity, server/lib/feedback.js + admin-control-center.js):
 // - JWT required on every route (requireAuth — S-1 suspension check
 //   applies, so a suspended user cannot submit or read feedback).
-// - Identity comes ONLY from the validated JWT, never from a body
-//   `email` field. /mine filters by the JWT email.
+// - Identity comes ONLY from the validated JWT — the Auth user id
+//   (auth.uid()), never from a body `email` field and never from the
+//   JWT email. Feedback rows and notes are keyed by user_id:
+//   submit, the 20/day count, the 60 s dedupe, and /mine all filter
+//   by the caller's user id. A user who changes their email keeps
+//   their feedback; two accounts never share one feedback identity.
+//   `contactEmail` in the submit body is only an optional
+//   reply-to address the user supplies — it is never identity.
 // - message required, 1..2000 chars (Node FEEDBACK_MESSAGE_MAX).
 //   type in feedback|rating|problem|feature_request|improvement
 //   (default feedback); rating 1..5, required for type=rating.
@@ -36,11 +42,27 @@
 //   duplicate:true and status 200 (no second row).
 // - Admin routes require app_admins membership (requireAdminUser).
 //   Status transitions: new|open|reviewing|planned|resolved|rejected;
-//   resolving records resolved_at/resolved_by; any other status
-//   clears them. Every status change and every note writes an
-//   admin_audit_log row.
+//   resolving records resolved_at/resolved_by (the acting admin's
+//   user id); any other status clears them. Every status change and
+//   every note writes an admin_audit_log row.
 // - Notes are INTERNAL-ONLY (feedback_notes has no visible_to_client
 //   column in 0011); they are never returned on /mine or /submit.
+//   A note's author is the acting admin's user id, not their email.
+//
+// BATCH A NOTE (1 Dec 2026, Lovable-repo completion round): the
+// user_id keying above is staged in THIS handler, but it is NOT
+// runnable until the coordinator adds the matching Db layer in
+// _shared/types.ts + _shared/db.ts (this worker does not touch
+// _shared): submitFeedbackByUser, countFeedbackTodayByUser,
+// findRecentDuplicateFeedbackByUser, listOwnFeedbackByUser and
+// addFeedbackNoteByUser, backed by a client_feedback.user_id column
+// and a feedback_notes author user-id column (new migration +
+// backfill from profiles by email — migration 0011 has user_email
+// only). Until that lands, do NOT deploy this file: the old
+// email-keyed Db methods it replaces no longer exist in this
+// handler's calls. Admin notifications are NOT added here (they
+// need a push channel that does not exist); attachments are NOT
+// added here (another worker owns them).
 //
 // NOTIFICATIONS (honest limit, same as Node): submitting feedback does
 // NOT notify the admin — there is no admin-directed notification
@@ -57,12 +79,12 @@
 // No dashboard SQL is needed: the tables exist in migration 0011.
 // RLS note: 0011 enables RLS on client_feedback with ZERO policies,
 // so direct PostgREST reads return 0 rows even for the owner — the
-// function reads through the service role with a JWT-derived email,
+// function reads through the service role with a JWT-derived user id,
 // which is the only read path. Do NOT "fix" this by adding a permissive
 // policy without the RLS review; the function is the gate.
 import { err, errorResponse, json, methodNotAllowed, readJson } from "../_shared/http.ts";
 import { requireAdminUser, requireAuth } from "../_shared/auth.ts";
-import { serve, type Clients } from "../_shared/entry.ts";
+import type { Clients } from "../_shared/entry.ts";
 import type { FeedbackItem } from "../_shared/types.ts";
 
 const MESSAGE_MAX = 2000;
@@ -151,15 +173,16 @@ async function handleFeedbackInner(req: Request, clients: Clients): Promise<Resp
     const checked = validateSubmit((await readJson(req)) as Record<string, unknown>);
     const now = new Date();
     const dayStart = `${now.toISOString().slice(0, 10)}T00:00:00.000Z`;
-    if ((await db.countFeedbackToday(user.email, dayStart)) >= DAILY_MAX) {
+    // Ownership is the Auth user id (auth.uid()) — never the email.
+    if ((await db.countFeedbackTodayByUser(user.userId, dayStart)) >= DAILY_MAX) {
       throw err(429, "rate_limited", "Daily feedback limit reached (20 per day).");
     }
     const since = new Date(now.getTime() - DEDUPE_WINDOW_MS).toISOString();
-    const duplicate = await db.findRecentDuplicateFeedback(user.email, checked.message, since);
+    const duplicate = await db.findRecentDuplicateFeedbackByUser(user.userId, checked.message, since);
     if (duplicate) return json(200, { feedback: publicItem(duplicate), duplicate: true });
     const profile = await db.getProfile(user.userId);
-    const item = await db.submitFeedback({
-      userEmail: user.email,
+    const item = await db.submitFeedbackByUser({
+      userId: user.userId,
       clientUid: profile?.clientUid ?? null,
       message: checked.message,
       contactEmail: checked.contactEmail,
@@ -172,7 +195,7 @@ async function handleFeedbackInner(req: Request, clients: Clients): Promise<Resp
 
   if (req.method === "GET" && suffix === "mine") {
     const { limit, offset } = parseLimitOffset(url);
-    const { items, total } = await db.listOwnFeedback(user.email, limit, offset);
+    const { items, total } = await db.listOwnFeedbackByUser(user.userId, limit, offset);
     return json(200, { feedback: items.map(publicItem), total, limit, offset });
   }
 
@@ -206,7 +229,8 @@ async function handleFeedbackInner(req: Request, clients: Clients): Promise<Resp
       if (!(STATUSES as readonly string[]).includes(status)) {
         throw err(400, "validation_failed", `status must be one of: ${STATUSES.join(", ")}.`);
       }
-      const item = await db.setFeedbackStatus(id, status as FeedbackStatus, user.email);
+      // resolved_by is the acting admin's user id, not their email.
+      const item = await db.setFeedbackStatus(id, status as FeedbackStatus, user.userId);
       if (!item) throw err(404, "not_found", "Feedback not found.");
       await db.insertAdminAudit(user.userId, "admin.feedback_status", `feedback:${id}`, { status }, "ok");
       return json(200, { feedback: item });
@@ -220,7 +244,8 @@ async function handleFeedbackInner(req: Request, clients: Clients): Promise<Resp
       }
       const existing = await db.getFeedbackWithNotes(id);
       if (!existing) throw err(404, "not_found", "Feedback not found.");
-      const created = await db.addFeedbackNote(id, note, user.email);
+      // Note author is the acting admin's user id, not their email.
+      const created = await db.addFeedbackNoteByUser(id, note, user.userId);
       if (!created) throw err(404, "not_found", "Feedback not found.");
       await db.insertAdminAudit(user.userId, "admin.feedback_note", `feedback:${id}`, { noteId: created.id }, "ok");
       return json(201, { note: created });
@@ -228,4 +253,3 @@ async function handleFeedbackInner(req: Request, clients: Clients): Promise<Resp
   }
   return methodNotAllowed("GET, POST, PATCH");
 }
-

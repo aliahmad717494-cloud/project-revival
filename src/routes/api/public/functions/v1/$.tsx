@@ -64,6 +64,74 @@ async function dispatch({ request, params }: { request: Request; params: { _spla
       const m = await import("@/lib/edge/prices/index.ts");
       return handleRequest(req, m.handlePrices);
     }
+    case "admin": {
+      // Collision (Batch B vs Batch C, resolved by the coordinator):
+      // /admin/verification and /admin/moderation/* belong to the
+      // community handler, every other /admin/* path belongs to the
+      // multiplexed admin function. One case can only route to one
+      // handler, so split on the SECOND segment here. handleCommunity
+      // strips either mount prefix itself (community|admin), and
+      // handleAdmin strips the /functions/v1/admin/ prefix.
+      const second = splat.split("/")[1] ?? "";
+      if (second === "verification" || second === "moderation") {
+        const m = await import("@/lib/edge/community/index.ts");
+        return handleRequest(req, m.handleCommunity);
+      }
+      const m = await import("@/lib/edge/admin/index.ts");
+      return handleRequest(req, m.handleAdmin);
+    }
+    case "branding": {
+      const m = await import("@/lib/edge/branding/index.ts");
+      return handleRequest(req, m.handleBranding);
+    }
+    case "chat-history": {
+      const m = await import("@/lib/edge/chat-history/index.ts");
+      return handleRequest(req, m.handleChatHistory);
+    }
+    case "clients-export": {
+      const m = await import("@/lib/edge/clients-export/index.ts");
+      return handleRequest(req, m.handleClientsExport);
+    }
+    case "community": {
+      const m = await import("@/lib/edge/community/index.ts");
+      return handleRequest(req, m.handleCommunity);
+    }
+    case "data-export": {
+      const m = await import("@/lib/edge/data-export/index.ts");
+      return handleRequest(req, m.handleDataExport);
+    }
+    case "feature-registry": {
+      const m = await import("@/lib/edge/feature-registry/index.ts");
+      return handleRequest(req, m.handleFeatureRegistry);
+    }
+    case "features": {
+      // Alias (Batch C): the frontend calls GET /features/visible,
+      // so the first segment is "features", not "feature-registry".
+      // Same handler — handleFeatureRegistry strips both the
+      // /feature-registry and /features prefixes itself.
+      const m = await import("@/lib/edge/feature-registry/index.ts");
+      return handleRequest(req, m.handleFeatureRegistry);
+    }
+    case "knowledge-admin": {
+      const m = await import("@/lib/edge/knowledge-admin/index.ts");
+      return handleRequest(req, m.handleKnowledgeAdmin);
+    }
+    case "limits": {
+      const m = await import("@/lib/edge/limits/index.ts");
+      return handleRequest(req, m.handleLimits);
+    }
+    case "pages": {
+      const m = await import("@/lib/edge/pages/index.ts");
+      return handleRequest(req, m.handlePages);
+    }
+    case "seed": {
+      const m = await import("@/lib/edge/seed/index.ts");
+      return handleRequest(req, m.handleSeed);
+    }
+    case "usage-events": {
+      const m = await import("@/lib/edge/usage-events/index.ts");
+      return handleRequest(req, m.handleUsageEvents);
+    }
     default:
       return Response.json({ error: { code: "not_found", message: "Unknown function." } }, { status: 404 });
   }

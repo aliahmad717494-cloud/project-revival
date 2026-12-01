@@ -128,6 +128,19 @@ export interface FeedbackItem {
   notes?: FeedbackNote[];
 }
 
+/** One admin_audit_log row, as returned by GET /audit in
+ * admin-accounts. The table (drizzle 0001) timestamps rows with `at`,
+ * not `created_at` — the Db maps `at` onto `createdAt` here. */
+export interface AdminAuditRow {
+  id?: number | string;
+  actor: string;
+  action: string;
+  target: string | null;
+  after: Record<string, unknown> | null;
+  result: string;
+  createdAt?: string | null;
+}
+
 export interface Db {
   // profiles / identity
   getProfile(userId: string): Promise<Profile | null>;
@@ -145,6 +158,15 @@ export interface Db {
   isAdmin(userId: string): Promise<boolean>;
   countAdmins(): Promise<number>;
   createAdminRow(userId: string, email: string): Promise<void>;
+  /** Remove one app_admins row. Returns true when a row was removed. */
+  deleteAdminRow(userId: string): Promise<boolean>;
+  /** Delete the Supabase Auth user (GoTrue Admin). Sessions and
+   * sign-in die at the Auth layer; the caller's profile/plan/admin
+   * rows are removed separately by the handler. */
+  deleteAuthUser(userId: string): Promise<void>;
+  /** Delete the profiles row. Content rows (feedback, chat history)
+   * are deliberately NOT deleted — see admin-accounts. */
+  deleteProfile(userId: string): Promise<void>;
   createAuthUser(email: string, password: string): Promise<{ userId: string }>;
   // plans / limits
   listPlans(): Promise<Plan[]>;
@@ -211,6 +233,45 @@ export interface Db {
   getFeedbackWithNotes(id: number): Promise<FeedbackItem | null>;
   setFeedbackStatus(id: number, status: FeedbackItem["status"], by: string | null): Promise<FeedbackItem | null>;
   addFeedbackNote(id: number, note: string, by: string): Promise<FeedbackNote | null>;
+  // --- Feedback keyed by Auth user id (Batch A, 1 Dec 2026) ---
+  // Same rows as the email-keyed methods above, but the caller
+  // passes the Auth user id and the Db resolves the user's CURRENT
+  // email (GoTrue Admin getUserById, profiles fallback) and reads /
+  // writes by that email. NO schema change: migration 0011 has
+  // user_email only on client_feedback and author_email only on
+  // feedback_notes. Honest limit: ownership follows the current
+  // email — a user who changes their Auth email will not see
+  // pre-change rows under /mine until a user_id column + backfill
+  // migration lands (see staging-f/_SHARED-NOTES.md).
+  submitFeedbackByUser(args: {
+    userId: string;
+    clientUid: string | null;
+    message: string;
+    contactEmail: string | null;
+    type: "feedback" | "rating" | "problem" | "feature_request" | "improvement";
+    rating: number | null;
+    featureKey: string | null;
+  }): Promise<FeedbackItem>;
+  countFeedbackTodayByUser(userId: string, dayStartIso: string): Promise<number>;
+  findRecentDuplicateFeedbackByUser(userId: string, message: string, sinceIso: string): Promise<FeedbackItem | null>;
+  listOwnFeedbackByUser(userId: string, limit: number, offset: number): Promise<{ items: FeedbackItem[]; total: number }>;
+  /** Note author is the acting admin's user id; the Db stores their
+   * resolved email in feedback_notes.author_email (the column the
+   * schema actually has). */
+  addFeedbackNoteByUser(id: number, note: string, byUserId: string): Promise<FeedbackNote | null>;
+  // --- Usage events (coordinator, 1 Dec 2026) ---
+  // Standalone writer for the usage-events function. The table
+  // (drizzle 0001) is keyed by user_email, not user_id, and has no
+  // meta column — the handler resolves the email from the JWT and
+  // drops meta. eventType is the table's event_type check set.
+  recordUsageEvent(args: {
+    userEmail: string;
+    featureKey: string;
+    eventType: "view" | "use" | "complete" | "error" | "abandon";
+    platform: "website" | "android";
+    appVersion: string | null;
+    plan: string;
+  }): Promise<void>;
   // --- Suspended-account enforcement (S-1/S-2/S-5, 28 Nov 2026) ---
   // `profiles.status` (migration 0011, 'active' | 'suspended'). The
   // service role reads it — RLS never blocks the check, and a missing
@@ -227,6 +288,9 @@ export interface Db {
   listProfiles(limit: number, offset: number): Promise<{ profiles: Profile[]; total: number }>;
   /** Append-only admin audit (migration 0011 admin_audit_log). */
   insertAdminAudit(actor: string, action: string, target: string | null, after: Record<string, unknown> | null, result: string): Promise<void>;
+  /** Admin audit read (admin-accounts GET /audit). Newest first
+   * (table timestamp column is `at`). Filters are exact matches. */
+  listAdminAudit(args: { actor: string | null; action: string | null; limit: number; offset: number }): Promise<{ items: AdminAuditRow[]; total: number }>;
   // Daily Briefing (migration 0012, 25 Nov 2026 — P6). Settings are
   // per-user (one row per Auth user id); admin features are global
   // (one row per feature name). Writes go through the service role

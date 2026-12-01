@@ -49,7 +49,7 @@
 //     gets Supabase's own rate limit only. The guard is
 //     defense-in-depth on top of GoTrue, not a replacement.
 import { err, errorResponse, json, methodNotAllowed, readJson } from "../_shared/http.ts";
-import { serve, type Clients } from "../_shared/entry.ts";
+import type { Clients } from "../_shared/entry.ts";
 import {
   evaluateLoginLock,
   formatLockoutMessage,
@@ -155,4 +155,3 @@ export async function handleAuthGuard(req: Request, clients: Clients): Promise<R
     return errorResponse(e);
   }
 }
-

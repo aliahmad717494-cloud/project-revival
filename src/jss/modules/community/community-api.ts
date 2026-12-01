@@ -18,8 +18,18 @@
  * from a real API record (an empty list renders an honest empty
  * state). Response shapes are normalised defensively, but unknown
  * fields are never treated as verified data.
+ *
+ * Supabase path (Batch B, Lovable-repo completion round): when the API
+ * base IS the Supabase Edge Functions URL (same-origin
+ * /api/public/functions/v1), every request also carries the Supabase
+ * access token as `Authorization: Bearer <token>` (getSupabaseAuthHeaders
+ * — the same pattern as the AI HTTP client, src/modules/ai/http-client.ts).
+ * The token is attached ONLY on that base and only when a Supabase
+ * session exists; Node/self-hosted bases get no Authorization header,
+ * and the cookie/CSRF behaviour for the Node base is unchanged.
  */
 import { getApiBaseUrl } from '../config';
+import { getSupabaseAuthHeaders } from '../auth/supabase-auth';
 
 export interface CommunityApiResult<T> {
   ok: boolean;
@@ -293,6 +303,17 @@ export interface CommunityApiOptions {
   fetchFn?: typeof fetch;
   csrfToken?: string;
   csrfRefresh?: 'user' | 'admin' | 'none';
+  /**
+   * Supabase path (Batch B): resolves the Authorization headers for
+   * this client's base URL. Defaults to `getSupabaseAuthHeaders`,
+   * which returns `{ Authorization: 'Bearer <Supabase JWT>' }` ONLY
+   * when the base IS the Supabase Edge Functions URL and a Supabase
+   * session exists — `{}` for every Node/self-hosted/same-origin
+   * base, so the token never leaks to another backend. A throwing
+   * resolver is treated as "no headers" (the call still goes out;
+   * the Edge Function answers 401 honestly). Test seam: inject a stub.
+   */
+  authHeadersFn?: (baseUrl: string) => Promise<Record<string, string>>;
 }
 
 /** Report reasons offered to clients — child-safety categories first-class. */
@@ -578,6 +599,7 @@ export function createCommunityApi(opts: CommunityApiOptions = {}) {
   const doFetch: typeof fetch = opts.fetchFn ?? fetch;
   const csrfRefresh = opts.csrfRefresh ?? 'none';
   let csrf = opts.csrfToken ?? null;
+  const authHeadersFn = opts.authHeadersFn ?? getSupabaseAuthHeaders;
 
   const refreshPath = csrfRefresh === 'user' ? '/me' : csrfRefresh === 'admin' ? '/admin/session' : null;
 
@@ -601,13 +623,27 @@ export function createCommunityApi(opts: CommunityApiOptions = {}) {
     return h;
   }
 
+  /**
+   * Supabase path — attach the Supabase JWT when (and only when) this
+   * base is the Edge Functions URL and a session exists (same pattern
+   * as the AI HTTP client). Node/self-hosted bases get no Authorization
+   * header. A throwing resolver means "no headers", never a failed send.
+   */
+  async function authHeaders(): Promise<Record<string, string>> {
+    try {
+      return await authHeadersFn(base);
+    } catch {
+      return {};
+    }
+  }
+
   async function call<T>(path: string, init?: RequestInit, retried = false): Promise<CommunityApiResult<T>> {
     let res: Response;
     try {
       res = await doFetch(`${base}${path}`, {
         credentials: 'same-origin',
-        headers: jsonHeaders(),
         ...init,
+        headers: { ...jsonHeaders(), ...(await authHeaders()) },
       });
     } catch {
       return { ok: false, status: 0, unavailable: true, error: 'Community is not available right now — the server could not be reached.' };
@@ -637,7 +673,7 @@ export function createCommunityApi(opts: CommunityApiOptions = {}) {
       res = await doFetch(`${base}${path}`, {
         credentials: 'same-origin',
         method: 'POST',
-        headers: csrf ? { 'X-CSRF-Token': csrf } : {},
+        headers: { ...(csrf ? { 'X-CSRF-Token': csrf } : {}), ...(await authHeaders()) },
         body: form,
       });
     } catch {

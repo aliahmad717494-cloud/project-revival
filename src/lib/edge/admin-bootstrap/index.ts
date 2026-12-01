@@ -45,7 +45,7 @@
 //   4. Verify the 201 response, then never call it again — any later
 //      call answers 409.
 import { err, errorResponse, json, methodNotAllowed, readJson } from "../_shared/http.ts";
-import { serve, type Clients } from "../_shared/entry.ts";
+import type { Clients } from "../_shared/entry.ts";
 import { ADMIN_EMAIL, validateAdminPassword } from "../_shared/types.ts";
 
 /**
@@ -121,4 +121,3 @@ export async function handleAdminBootstrap(req: Request, clients: Clients): Prom
     return errorResponse(e);
   }
 }
-

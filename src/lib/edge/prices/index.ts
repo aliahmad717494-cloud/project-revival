@@ -18,7 +18,7 @@
 // first price honestly reports previous: null. Never invent a price.
 import { errorResponse, json, methodNotAllowed } from "../_shared/http.ts";
 import { requireAuth } from "../_shared/auth.ts";
-import { serve, type Clients } from "../_shared/entry.ts";
+import type { Clients } from "../_shared/entry.ts";
 import {
   cmcKeysFromEnv, computeChange, FINANCIAL_DISCLAIMER, getCachedValue,
   getCryptoPrices, getDollarRate, getFuelPrices, getGoldPrice,
@@ -445,4 +445,3 @@ export async function handlePrices(req: Request, clients: Clients): Promise<Resp
     return errorResponse(e);
   }
 }
-

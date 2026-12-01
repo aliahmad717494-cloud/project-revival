@@ -11,7 +11,7 @@
 // frontend code and never in this repo.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
-  ApiCallStatus, BriefingAdminFeature, BriefingSettings, CmcDailyState, DailyValue, Db, FeedbackItem, FeedbackNote, KbFact, LogicalRow,
+  AdminAuditRow, ApiCallStatus, BriefingAdminFeature, BriefingSettings, CmcDailyState, DailyValue, Db, FeedbackItem, FeedbackNote, KbFact, LogicalRow,
   Plan, Profile, ReserveResult,
 } from "./types.ts";
 
@@ -91,6 +91,21 @@ export function createDb(sb: SupabaseClient, service: SupabaseClient): Db {
     return data as T;
   };
 
+  // Resolve a user's CURRENT email from their Auth user id, for the
+  // user_id-keyed feedback methods below. GoTrue Admin first; the
+  // profiles row (same id) as fallback. Throws when neither source
+  // has an email — callers then fail honestly (500, generic message)
+  // instead of writing rows under a wrong or empty identity.
+  const resolveUserEmail = async (userId: string): Promise<string> => {
+    const { data, error } = await service.auth.admin.getUserById(userId);
+    const authEmail = !error && data?.user?.email ? String(data.user.email).toLowerCase() : "";
+    if (authEmail) return authEmail;
+    const { data: profile } = await service.from("profiles").select("email").eq("id", userId).maybeSingle();
+    const profileEmail = profile ? String((profile as Row).email ?? "").toLowerCase() : "";
+    if (profileEmail) return profileEmail;
+    throw new Error(`Could not resolve an email for user ${userId}.`);
+  };
+
   return {
     async getProfile(userId) {
       const { data } = await sb.from("profiles").select("*").eq("id", userId).maybeSingle();
@@ -137,6 +152,19 @@ export function createDb(sb: SupabaseClient, service: SupabaseClient): Db {
     },
     async createAdminRow(userId, email) {
       const { error } = await service.from("app_admins").insert({ user_id: userId, email: email.toLowerCase() });
+      if (error) throw error;
+    },
+    async deleteAdminRow(userId) {
+      const { error, count } = await service.from("app_admins").delete({ count: "exact" }).eq("user_id", userId);
+      if (error) throw error;
+      return (count ?? 0) > 0;
+    },
+    async deleteAuthUser(userId) {
+      const { error } = await service.auth.admin.deleteUser(userId);
+      if (error) throw error;
+    },
+    async deleteProfile(userId) {
+      const { error } = await service.from("profiles").delete().eq("id", userId);
       if (error) throw error;
     },
     async createAuthUser(email, password) {
@@ -226,6 +254,76 @@ export function createDb(sb: SupabaseClient, service: SupabaseClient): Db {
       if (error) throw error;
       return toFeedbackNote(data as Row);
     },
+    // --- Feedback keyed by Auth user id (Batch A, 1 Dec 2026) ---
+    // No schema change: migration 0011 has user_email only on
+    // client_feedback (and author_email only on feedback_notes).
+    // Each method resolves the caller's current email from their
+    // Auth user id (resolveUserEmail above) and then runs the same
+    // service-role query as its email-keyed twin. Honest limit:
+    // ownership follows the CURRENT email — a user who changes
+    // their Auth email will not see pre-change rows under /mine
+    // until a user_id column + backfill migration lands.
+    async submitFeedbackByUser(args) {
+      const userEmail = await resolveUserEmail(args.userId);
+      const { data, error } = await service.from("client_feedback").insert({
+        user_email: userEmail,
+        client_uid: args.clientUid,
+        message: args.message,
+        contact_email: args.contactEmail,
+        status: "new",
+        type: args.type,
+        rating: args.rating,
+        feature_key: args.featureKey,
+      }).select("*").single();
+      if (error) throw error;
+      return toFeedbackItem(data as Row);
+    },
+    async countFeedbackTodayByUser(userId, dayStartIso) {
+      const userEmail = await resolveUserEmail(userId);
+      const { count } = await service.from("client_feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("user_email", userEmail).gte("created_at", dayStartIso);
+      return count ?? 0;
+    },
+    async findRecentDuplicateFeedbackByUser(userId, message, sinceIso) {
+      const userEmail = await resolveUserEmail(userId);
+      const { data } = await service.from("client_feedback").select("*")
+        .eq("user_email", userEmail).eq("message", message)
+        .gte("created_at", sinceIso).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      return data ? toFeedbackItem(data as Row) : null;
+    },
+    async listOwnFeedbackByUser(userId, limit, offset) {
+      const userEmail = await resolveUserEmail(userId);
+      const { data, error, count } = await service.from("client_feedback")
+        .select("*", { count: "exact" }).eq("user_email", userEmail)
+        .order("created_at", { ascending: false }).range(offset, offset + Math.max(1, limit) - 1);
+      if (error) throw error;
+      return { items: (data as Row[]).map((r) => toFeedbackItem(r)), total: count ?? 0 };
+    },
+    async addFeedbackNoteByUser(id, note, byUserId) {
+      const authorEmail = await resolveUserEmail(byUserId);
+      const { data, error } = await service.from("feedback_notes").insert({
+        feedback_id: id, author_email: authorEmail, note,
+      }).select("*").single();
+      if (error) throw error;
+      return toFeedbackNote(data as Row);
+    },
+    // --- Usage events (coordinator, 1 Dec 2026) ---
+    // Standalone writer for the usage-events function. The table
+    // (drizzle 0001) is keyed by user_email, not user_id, and has
+    // no meta column — the handler resolves the email from the JWT
+    // and drops meta (see usage-events/index.ts).
+    async recordUsageEvent(args) {
+      const { error } = await service.from("feature_usage_events").insert({
+        user_email: args.userEmail.toLowerCase(),
+        feature_key: args.featureKey,
+        event_type: args.eventType,
+        platform: args.platform,
+        app_version: args.appVersion,
+        plan: args.plan,
+      });
+      if (error) throw error;
+    },
     // --- Suspended-account enforcement (S-1/S-2, 28 Nov 2026) ---
     // All status reads/writes use the SERVICE role: the check works
     // even after S-4 restrictive RLS lands, and a suspended user can
@@ -278,6 +376,27 @@ export function createDb(sb: SupabaseClient, service: SupabaseClient): Db {
         actor, action, target, after_json: after ?? null, result,
       });
       if (error) throw error;
+    },
+    async listAdminAudit(args) {
+      // The table timestamps rows with `at`, not `created_at`.
+      let q = service.from("admin_audit_log").select("*", { count: "exact" });
+      if (args.actor) q = q.eq("actor", args.actor);
+      if (args.action) q = q.eq("action", args.action);
+      const { data, error, count } = await q.order("at", { ascending: false })
+        .range(args.offset, args.offset + Math.max(1, args.limit) - 1);
+      if (error) throw error;
+      return {
+        items: (data as Row[]).map((r): AdminAuditRow => ({
+          id: r.id as number | string,
+          actor: r.actor as string,
+          action: r.action as string,
+          target: (r.target as string | null) ?? null,
+          after: (r.after_json as Record<string, unknown> | null) ?? null,
+          result: r.result as string,
+          createdAt: (r.at as string | null) ?? null,
+        })),
+        total: count ?? 0,
+      };
     },
     async listPlans() {
       const { data, error } = await sb.from("plans").select("*").eq("active", true).order("price_usd");

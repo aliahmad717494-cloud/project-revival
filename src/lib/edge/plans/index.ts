@@ -7,7 +7,7 @@
 // Phase 3 admin route — NOT here.
 import { errorResponse, json, methodNotAllowed, readJson } from "../_shared/http.ts";
 import { requireAuth } from "../_shared/auth.ts";
-import { serve, type Clients } from "../_shared/entry.ts";
+import type { Clients } from "../_shared/entry.ts";
 import { utcDay } from "../_shared/types.ts";
 
 export async function handlePlans(req: Request, clients: Clients): Promise<Response> {
@@ -75,4 +75,3 @@ export async function handlePlans(req: Request, clients: Clients): Promise<Respo
     return errorResponse(e);
   }
 }
-
